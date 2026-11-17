@@ -24,6 +24,7 @@ INCLUDE_DIRS = {
     "report": ["*.pdf"],
     "slides": ["*.pptx"],
     "docs": ["*.md", "*.pdf", "*.png"],
+    "script": ["*.pdf", "*.md"],
     "figures": ["*.png"],
 }
 INCLUDE_FILES = ["README.md", "requirements.txt", ".gitignore",

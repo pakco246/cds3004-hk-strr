@@ -22,3 +22,6 @@ CDS3004_GroupProject_Submission.zip
 
 # extracted copy of the submission ZIP (duplicate of the zip itself)
 CDS3004_GroupProject_Submission/
+
+# local dependency install (see requirements.txt)
+.pylib/

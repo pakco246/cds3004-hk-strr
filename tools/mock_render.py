@@ -9,6 +9,7 @@ not pixel-perfect, but it reveals overflow, collisions and off-slide content.
 from __future__ import annotations
 
 import io
+import pathlib
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
@@ -16,8 +17,10 @@ from pptx import Presentation
 from pptx.enum.text import PP_ALIGN
 
 ROOT = Path(__file__).resolve().parents[1]
-DECK = ROOT / "slides" / "CDS3004_GroupProject_Presentation.pptx"
-OUTDIR = ROOT / "slides" / "preview"
+import sys
+DECK = pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "slides" / "CDS3004_GroupProject_Presentation.pptx"
+PREVIEW = pathlib.Path(sys.argv[3]) if len(sys.argv) > 3 else ROOT / "slides" / "preview"
+OUTDIR = PREVIEW
 DPI = 110
 FONT_PATHS = {
     False: "/System/Library/Fonts/Supplemental/Arial.ttf",
