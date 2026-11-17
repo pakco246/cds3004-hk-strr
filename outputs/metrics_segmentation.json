@@ -1,0 +1,124 @@
+{
+  "n_clustered": 5603,
+  "n_features": 10,
+  "chosen_k": 5,
+  "silhouette_by_k": {
+    "2": 0.27,
+    "3": 0.288,
+    "4": 0.2968,
+    "5": 0.3097,
+    "6": 0.2725,
+    "7": 0.2706,
+    "8": 0.2812
+  },
+  "best_silhouette": 0.3097,
+  "algorithm_comparison": [
+    {
+      "algorithm": "K-Means",
+      "n_clusters": 5,
+      "noise_pct": 0.0,
+      "silhouette": 0.3097,
+      "davies_bouldin": 1.3469,
+      "ari_vs_kmeans": 1.0
+    },
+    {
+      "algorithm": "Ward hierarchical",
+      "n_clusters": 5,
+      "noise_pct": 0.0,
+      "silhouette": 0.2779,
+      "davies_bouldin": 1.5246,
+      "ari_vs_kmeans": 0.7391
+    },
+    {
+      "algorithm": "DBSCAN",
+      "n_clusters": 2,
+      "noise_pct": 3.1,
+      "silhouette": 0.3029,
+      "davies_bouldin": NaN,
+      "ari_vs_kmeans": 0.2492
+    }
+  ],
+  "segments": [
+    {
+      "segment": 0,
+      "n": 1854,
+      "median_price": 177.33,
+      "median_accommodates": 2.0,
+      "median_bedrooms": 1.0,
+      "median_amenities": 6.0,
+      "median_open_rate": 0.997,
+      "median_reviews": 0.0,
+      "pro_host_share": 0.962,
+      "superhost_share": 0.002,
+      "entire_share": 0.16,
+      "top_district": "Wan Chai",
+      "share": 0.331,
+      "name": "Budget room blocks (dormant)"
+    },
+    {
+      "segment": 1,
+      "n": 215,
+      "median_price": 447.03,
+      "median_accommodates": 2.0,
+      "median_bedrooms": 1.0,
+      "median_amenities": 12.0,
+      "median_open_rate": 0.836,
+      "median_reviews": 1.0,
+      "pro_host_share": 0.735,
+      "superhost_share": 0.014,
+      "entire_share": 0.233,
+      "top_district": "Yau Tsim Mong",
+      "share": 0.038,
+      "name": "Small budget operators"
+    },
+    {
+      "segment": 2,
+      "n": 2314,
+      "median_price": 597.25,
+      "median_accommodates": 2.0,
+      "median_bedrooms": 1.0,
+      "median_amenities": 17.5,
+      "median_open_rate": 0.667,
+      "median_reviews": 4.0,
+      "pro_host_share": 0.536,
+      "superhost_share": 0.0,
+      "entire_share": 0.334,
+      "top_district": "Yau Tsim Mong",
+      "share": 0.413,
+      "name": "Standard mid-market"
+    },
+    {
+      "segment": 3,
+      "n": 651,
+      "median_price": 700.0,
+      "median_accommodates": 2.0,
+      "median_bedrooms": 1.0,
+      "median_amenities": 26.0,
+      "median_open_rate": 0.556,
+      "median_reviews": 39.0,
+      "pro_host_share": 0.412,
+      "superhost_share": 1.0,
+      "entire_share": 0.538,
+      "top_district": "Yau Tsim Mong",
+      "share": 0.116,
+      "name": "Active superhost listings"
+    },
+    {
+      "segment": 4,
+      "n": 569,
+      "median_price": 1530.0,
+      "median_accommodates": 6.0,
+      "median_bedrooms": 3.0,
+      "median_amenities": 31.0,
+      "median_open_rate": 0.715,
+      "median_reviews": 5.0,
+      "pro_host_share": 0.339,
+      "superhost_share": 0.105,
+      "entire_share": 0.872,
+      "top_district": "Yau Tsim Mong",
+      "share": 0.102,
+      "name": "Premium entire homes"
+    }
+  ],
+  "pca_variance_explained": 0.502
+}

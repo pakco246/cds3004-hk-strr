@@ -1,0 +1,46 @@
+{
+  "n_listings": 6614,
+  "n_hosts": 1533,
+  "n_districts": 18,
+  "price_missing_pct": 0.1529,
+  "price_median": 475.0,
+  "price_mean": 837.98,
+  "price_p75": 918.0,
+  "price_p95": 2243.39,
+  "price_max": 150100.0,
+  "room_type_mix": {
+    "Private room": 4003,
+    "Entire home/apt": 2496,
+    "Shared room": 99,
+    "Hotel room": 16
+  },
+  "entire_share": 0.3774,
+  "no_review_pct": 0.4359,
+  "median_reviews": 1,
+  "top3_district_share": 0.7806,
+  "top3_districts": [
+    "Yau Tsim Mong",
+    "Wan Chai",
+    "Central & Western"
+  ],
+  "n_reviews_file": 122715,
+  "mean_comment_len": 203.6,
+  "host": {
+    "n_hosts": 1533,
+    "n_listings": 6614,
+    "listings_per_host_mean": 4.31,
+    "share_listings_by_pro_hosts": 0.6296,
+    "top_1pct_hosts_listing_share": 0.3618,
+    "max_listings_one_host": 344
+  },
+  "top_price_correlations": {
+    "corr_with_log_price": {
+      "host_listings": -0.643,
+      "accommodates": 0.556,
+      "amenity_count": 0.511,
+      "n_amenity_buckets": 0.485,
+      "beds": 0.357,
+      "availability_365": -0.304
+    }
+  }
+}

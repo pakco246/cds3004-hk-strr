@@ -1,0 +1,6 @@
+segment,n,median_price,median_accommodates,median_bedrooms,median_amenities,median_open_rate,median_reviews,pro_host_share,superhost_share,entire_share,top_district,share,name
+0,1854,177.33,2.0,1.0,6.0,0.997,0.0,0.962,0.002,0.16,Wan Chai,0.331,Budget room blocks (dormant)
+1,215,447.03,2.0,1.0,12.0,0.836,1.0,0.735,0.014,0.233,Yau Tsim Mong,0.038,Small budget operators
+2,2314,597.25,2.0,1.0,17.5,0.667,4.0,0.536,0.0,0.334,Yau Tsim Mong,0.413,Standard mid-market
+3,651,700.0,2.0,1.0,26.0,0.556,39.0,0.412,1.0,0.538,Yau Tsim Mong,0.116,Active superhost listings
+4,569,1530.0,6.0,3.0,31.0,0.715,5.0,0.339,0.105,0.872,Yau Tsim Mong,0.102,Premium entire homes

@@ -1,0 +1,4 @@
+algorithm,n_clusters,noise_pct,silhouette,davies_bouldin,ari_vs_kmeans
+K-Means,5,0.0,0.3097,1.3469,1.0
+Ward hierarchical,5,0.0,0.2779,1.5246,0.7391
+DBSCAN,2,3.1,0.3029,,0.2492

@@ -1,0 +1,24 @@
+# raw data (22 MB) — fetch with:  python src/download_data.py
+data/raw/*.gz
+data/raw/*.part
+
+# python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# mac / editor noise
+.DS_Store
+.vscode/
+.idea/
+
+# generated previews
+slides/preview/
+
+# submission artefact (regenerate with tools/package_submission.py)
+CDS3004_GroupProject_Submission.zip
+
+# extracted copy of the submission ZIP (duplicate of the zip itself)
+CDS3004_GroupProject_Submission/

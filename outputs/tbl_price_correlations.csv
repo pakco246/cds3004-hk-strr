@@ -1,0 +1,16 @@
+,corr_with_log_price
+host_listings,-0.643
+accommodates,0.556
+amenity_count,0.511
+n_amenity_buckets,0.485
+beds,0.357
+availability_365,-0.304
+bedrooms,0.274
+minimum_nights,-0.267
+review_scores_rating,0.21
+superhost,0.2
+bathrooms,0.158
+number_of_reviews,0.123
+review_scores_location,0.121
+reviews_per_month_calc,0.073
+desc_len,0.065

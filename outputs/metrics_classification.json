@@ -1,0 +1,206 @@
+{
+  "n_rows": 5603,
+  "n_features": 48,
+  "n_hosts": 1194,
+  "premium_threshold_hkd": 918.0,
+  "premium_rate": 0.2508,
+  "validation": {
+    "primary": "StratifiedGroupKFold(5) on host_id, GridSearchCV(GroupKFold(3)) inside each fold",
+    "comparison": "random StratifiedKFold(5) at listing level (same host can appear in both folds)"
+  },
+  "nested_cv": [
+    {
+      "model": "Logistic regression",
+      "accuracy": 0.8372,
+      "balanced_accuracy": 0.8296,
+      "precision": 0.6373,
+      "recall": 0.8142,
+      "f1": 0.715,
+      "roc_auc": 0.9109,
+      "chosen_params": [
+        {
+          "clf__C": 0.1
+        },
+        {
+          "clf__C": 0.1
+        },
+        {
+          "clf__C": 0.1
+        },
+        {
+          "clf__C": 0.1
+        },
+        {
+          "clf__C": 0.1
+        }
+      ],
+      "listing_level_cv_f1": 0.7535,
+      "leakage_gap_f1": 0.0385
+    },
+    {
+      "model": "Decision tree",
+      "accuracy": 0.844,
+      "balanced_accuracy": 0.8135,
+      "precision": 0.6677,
+      "recall": 0.7523,
+      "f1": 0.7075,
+      "roc_auc": 0.8683,
+      "chosen_params": [
+        {
+          "clf__max_depth": 6,
+          "clf__min_samples_leaf": 1
+        },
+        {
+          "clf__max_depth": 6,
+          "clf__min_samples_leaf": 1
+        },
+        {
+          "clf__max_depth": 6,
+          "clf__min_samples_leaf": 10
+        },
+        {
+          "clf__max_depth": 6,
+          "clf__min_samples_leaf": 1
+        },
+        {
+          "clf__max_depth": 4,
+          "clf__min_samples_leaf": 10
+        }
+      ],
+      "listing_level_cv_f1": 0.7418,
+      "leakage_gap_f1": 0.0343
+    },
+    {
+      "model": "Random forest",
+      "accuracy": 0.8735,
+      "balanced_accuracy": 0.8272,
+      "precision": 0.7544,
+      "recall": 0.7345,
+      "f1": 0.7443,
+      "roc_auc": 0.9266,
+      "chosen_params": [
+        {
+          "clf__max_depth": null,
+          "clf__min_samples_leaf": 5
+        },
+        {
+          "clf__max_depth": 12,
+          "clf__min_samples_leaf": 1
+        },
+        {
+          "clf__max_depth": null,
+          "clf__min_samples_leaf": 5
+        },
+        {
+          "clf__max_depth": null,
+          "clf__min_samples_leaf": 5
+        },
+        {
+          "clf__max_depth": null,
+          "clf__min_samples_leaf": 5
+        }
+      ],
+      "listing_level_cv_f1": 0.8071,
+      "leakage_gap_f1": 0.0628
+    },
+    {
+      "model": "Gradient boosting",
+      "accuracy": 0.881,
+      "balanced_accuracy": 0.8218,
+      "precision": 0.7981,
+      "recall": 0.7032,
+      "f1": 0.7476,
+      "roc_auc": 0.9251,
+      "chosen_params": [
+        {
+          "clf__learning_rate": 0.1,
+          "clf__max_leaf_nodes": 31
+        },
+        {
+          "clf__learning_rate": 0.1,
+          "clf__max_leaf_nodes": 31
+        },
+        {
+          "clf__learning_rate": 0.1,
+          "clf__max_leaf_nodes": 15
+        },
+        {
+          "clf__learning_rate": 0.1,
+          "clf__max_leaf_nodes": 15
+        },
+        {
+          "clf__learning_rate": 0.1,
+          "clf__max_leaf_nodes": 15
+        }
+      ],
+      "listing_level_cv_f1": 0.8137,
+      "leakage_gap_f1": 0.0661
+    }
+  ],
+  "best_model": "Gradient boosting",
+  "best_params": {
+    "clf__learning_rate": 0.1,
+    "clf__max_leaf_nodes": 15
+  },
+  "holdout": {
+    "accuracy": 0.8601,
+    "balanced_accuracy": 0.8283,
+    "precision": 0.8294,
+    "recall": 0.7322,
+    "f1": 0.7778,
+    "roc_auc": 0.9169
+  },
+  "confusion_matrix": [
+    [
+      440,
+      36
+    ],
+    [
+      64,
+      175
+    ]
+  ],
+  "classification_report": "              precision    recall  f1-score   support\n\n    Standard      0.873     0.924     0.898       476\n     Premium      0.829     0.732     0.778       239\n\n    accuracy                          0.860       715\n   macro avg      0.851     0.828     0.838       715\nweighted avg      0.858     0.860     0.858       715\n",
+  "top_features": [
+    {
+      "feature": "accommodates",
+      "importance": 0.0682,
+      "std": 0.0076
+    },
+    {
+      "feature": "minimum_nights",
+      "importance": 0.0207,
+      "std": 0.004
+    },
+    {
+      "feature": "room_type",
+      "importance": 0.0188,
+      "std": 0.005
+    },
+    {
+      "feature": "host_listings",
+      "importance": 0.0185,
+      "std": 0.0027
+    },
+    {
+      "feature": "days_since_last_review",
+      "importance": 0.0122,
+      "std": 0.0028
+    },
+    {
+      "feature": "district",
+      "importance": 0.011,
+      "std": 0.0041
+    },
+    {
+      "feature": "bedrooms",
+      "importance": 0.0102,
+      "std": 0.002
+    },
+    {
+      "feature": "property_type_g",
+      "importance": 0.01,
+      "std": 0.0011
+    }
+  ]
+}
