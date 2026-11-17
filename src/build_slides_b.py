@@ -16,7 +16,7 @@ from pptx.util import Inches, Pt
 from build_slides import (DEFAULT_MEMBERS, H, LIGHT, M, MUTED, NAVY, PALE, PINK,
                           RED, ROSE, WHITE, W, Deck)
 from config import FIG, ROOT
-from script_b import PART, SLIDES
+from script_b import (PART, SLIDES, clock, cumulative_start, words)
 
 GREY = RGBColor(0x40, 0x40, 0x40)
 PART_TAG = {1: "OPENING / CLOSING", 2: "QUESTION 1", 3: "QUESTION 2",
@@ -49,7 +49,11 @@ def part_badge(deck, slide, part: int, seconds: int):
 
 
 def notes_for(s) -> str:
-    lines = [f"【這頁在做什麼】{s['cn']}", f"⏱ 約 {s['seconds']} 秒", "", "SAY："]
+    start = clock(cumulative_start(s["n"] - 1))
+    lines = [f"【這頁在做什麼】{s['cn']}",
+             f"⏱ 約 {s['seconds']} 秒  ·  口頭稿 {words(s)} 字  ·  全場第 {start} 開始",
+             "",
+             "SAY（照讀可以，但最好先讀兩次再抬頭講）："]
     lines += s["say"]
     if s.get("graph"):
         lines += ["", "指著圖，這樣講："]

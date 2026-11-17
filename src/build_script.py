@@ -18,7 +18,8 @@ from reportlab.platypus import (BaseDocTemplate, Frame, KeepTogether, PageBreak,
                                 PageTemplate, Paragraph, Spacer, Table, TableStyle)
 
 from config import ROOT
-from script_b import PART, SLIDES
+from script_b import (PART, SLIDES, TOTAL_WORDS, clock, cumulative_start,
+                      words)
 
 NAVY = colors.HexColor("#1F4E79")
 RED = colors.HexColor("#C00000")
@@ -122,6 +123,37 @@ def plan_table() -> Table:
     return t
 
 
+def part_words(pid: int) -> int:
+    return sum(words(s) for s in SLIDES if s["part"] == pid)
+
+
+def pace_table() -> Table:
+    data = [["Part", "Speaker", "Words", "@100 wpm", "@110 wpm", "@120 wpm"]]
+    for pid, p in PART.items():
+        w = part_words(pid)
+        data.append([str(pid), p["who"], str(w), f"{w/100:.1f} min",
+                     f"{w/110:.1f} min", f"{w/120:.1f} min"])
+    data.append(["", "TOTAL", str(TOTAL_WORDS), f"{TOTAL_WORDS/100:.1f} min",
+                 f"{TOTAL_WORDS/110:.1f} min", f"{TOTAL_WORDS/120:.1f} min"])
+    t = Table(data, colWidths=[1.4 * cm, 3.2 * cm, 2.0 * cm, 3.2 * cm, 3.2 * cm, 3.2 * cm])
+    t.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, 0), NAVY),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTNAME", (0, 1), (-1, -2), "Helvetica"),
+        ("FONTNAME", (0, -1), (-1, -1), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 8.2),
+        ("TEXTCOLOR", (0, 1), (-1, -1), GREY),
+        ("ALIGN", (2, 0), (-1, -1), "RIGHT"),
+        ("TOPPADDING", (0, 0), (-1, -1), 3.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3.5),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -2), [colors.white, LIGHT]),
+        ("BACKGROUND", (0, -1), (-1, -1), PINK),
+        ("LINEBELOW", (0, 1), (-1, -2), 0.25, colors.HexColor("#DDDDDD")),
+    ]))
+    return t
+
+
 QA = [
     ("Why five groups?",
      "We tried k from two to eight and took the highest silhouette score, which was five (0.31). "
@@ -209,6 +241,13 @@ def build() -> str:
     doc.add(Spacer(1, 0.3 * cm))
     doc.add(Paragraph("The 20-minute plan", S["h2"]))
     doc.add(plan_table())
+    doc.add(Spacer(1, 0.35 * cm))
+    doc.add(Paragraph("Pace check — how long each part takes to say out loud", S["h2"]))
+    doc.add(Paragraph(
+        "The script is written for about 110 words per minute, the middle of your 100–120 range. "
+        "Read the numbers below with your own speed in mind: if you speak at 100, the whole thing "
+        "runs a little over 20 minutes, so drop one slide (slide 10 is the safest).", S["body"]))
+    doc.add(pace_table())
     doc.add(Spacer(1, 0.25 * cm))
     doc.add(Paragraph("How to use this script", S["h2"]))
     for line in [
@@ -242,7 +281,9 @@ def build() -> str:
                 f"about {p['minutes']:.1f} minutes", S["sub"]))
             current_part = pid
 
-        head = (f"Slide {s['n']}  ·  {s['title']}  ·  ~{s['seconds']}s")
+        start = clock(cumulative_start(s["n"] - 1))
+        head = (f"Slide {s['n']}  ·  {s['title']}  ·  starts {start}"
+                f"  ·  ~{s['seconds']}s  ·  {words(s)} words")
         block = [Paragraph(head, S["h2"]), Paragraph(s["cn"], S["cn"])]
         if s.get("say"):
             block.append(say_box(s["say"]))
