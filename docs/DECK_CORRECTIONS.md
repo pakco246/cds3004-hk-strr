@@ -76,3 +76,27 @@ The opening part is still slides 1–3.
 
 Everything else on the deck now matches `outputs/metrics_*.json` and
 `outputs/tbl_*.csv`.
+
+---
+
+## 5. Descriptions corrected (they contradicted the district data)
+
+`outputs/tbl_segment_districts.csv` gives the real district mix per segment. Four
+of the five sentences on slide 13, plus one line on slide 22, did not match it.
+
+| Slide | Was | Now | Measured share |
+|---|---|---|---|
+| 13 | Premium homes: "Mid-Levels, Sheung Wan, and coastal retreats" | "37% Yau Tsim Mong, 23% Wan Chai; only 10% Central & Western" | the largest block is **Yau Tsim Mong (36.9%)**, not Mid-Levels (C&W = 9.8%) |
+| 13 | Dormant blocks: "Tightly packed in Yau Tsim Mong and Wan Chai" | "Wan Chai 30%, Yau Tsim Mong 25%, Central & Western 23%" | C&W holds 23% and was omitted |
+| 13 | Superhosts: "Tsim Sha Tsui and Causeway Bay" | "56% Yau Tsim Mong (Tsim Sha Tsui), 11% Wan Chai (Causeway Bay)" | 55.9% / 10.8% |
+| 13 | Small operators: "Scattered older walk-up tenement blocks" | "54% Yau Tsim Mong; older walk-up blocks" | they are not scattered — 54% are in one district |
+| 13 | Caption: dormant rooms sit "in Yau Tsim Mong and Wan Chai" | "mainly in Wan Chai, Yau Tsim Mong and Central & Western" | 30 / 25 / 23% |
+| 22 | "Compliance: 28+ day minimum stays shape pricing" | "Compliance: 28+ day lets fall outside guesthouse licensing" | never tested; now stated as law, not as a finding |
+
+## 6. Verification
+
+After the corrections the deck was scanned for every superseded value
+(`5,408`, `81.8%`, `HK$779`, `82.5%`, `3.2×`, `27,121`, `2,086`, `3,209`,
+`Stay Effect`): none remain, in slide text, tables or speaker notes. Every number
+on the deck now traces to `outputs/metrics_*.json` or `outputs/tbl_*.csv`, apart
+from the two externally sourced items listed above.

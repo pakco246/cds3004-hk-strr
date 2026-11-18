@@ -124,7 +124,19 @@ def main() -> None:
     set_text(shape_by_id(s, 6), "Each dot is one listing, plotted from its coordinates (n = 5,603)")
     set_text(shape_by_id(s, 7),
              "Colours follow the five segments from the previous slide; the dormant budget "
-             "rooms (red) sit in Yau Tsim Mong and Wan Chai.")
+             "rooms (red) sit mainly in Wan Chai, Yau Tsim Mong and Central & Western.")
+    # the five descriptions below now match the district shares in
+    # outputs/tbl_segment_districts.csv instead of an impression of the map
+    set_bullet(shape_by_id(s, 9), "Standard Mid-Market (2,314):",
+               " 52% Yau Tsim Mong; 30% on Hong Kong Island.")
+    set_bullet(shape_by_id(s, 10), "Budget Dormant Blocks (1,854):",
+               " Wan Chai 30%, Yau Tsim Mong 25%, Central & Western 23%.")
+    set_bullet(shape_by_id(s, 11), "Active Superhosts (651):",
+               " 56% Yau Tsim Mong (Tsim Sha Tsui), 11% Wan Chai (Causeway Bay).")
+    set_bullet(shape_by_id(s, 12), "Premium Entire Homes (569):",
+               " 37% Yau Tsim Mong, 23% Wan Chai; only 10% Central & Western.")
+    set_bullet(shape_by_id(s, 13), "Small Budget Operators (215):",
+               " 54% Yau Tsim Mong; older walk-up blocks.")
     changes.append("Slide 13: hand-drawn 'schematic' replaced with the real per-listing map "
                    "and its legend corrected")
 
@@ -178,6 +190,14 @@ def main() -> None:
     )
     changes.append("New slide 24: 'How We Used the AI Agent' (cloned from the limitations "
                    "slide, so the styling is identical)")
+
+    # --------------------------------------------------------------- slide 22
+    s = prs.slides[21]
+    for sh in s.shapes:
+        if sh.has_text_frame and "28+ day minimum stays shape pricing" in sh.text_frame.text:
+            set_text(sh, "Compliance: 28+ day lets fall outside guesthouse licensing.")
+            changes.append("Slide 22: '28+ day minimum stays shape pricing' (untested) → "
+                           "stated as legal fact")
 
     prs.save(DST)
     print(f"saved -> {DST.name}")
