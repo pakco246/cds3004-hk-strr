@@ -62,14 +62,14 @@ S = {
 
 # (slide, clock, seconds, cn cue, say lines, point lines, handover)
 SCRIPT = [
-    dict(n=1, clock="0:00", secs=17,
+    dict(n=1, clock="0:00", secs=18,
          cn="標題頁＋hook。紅字那句要慢，說完停半秒再繼續，不要急著報組員名單。",
          say=["Good morning. We are group five, and our topic is short-term renting in Hong Kong.",
               "Nearly half of the listings in our data have never had a single guest.",
               "We wanted to know why."],
          point=["The red line under the title is the hook — say it, then pause before the next slide."]),
 
-    dict(n=2, clock="0:17", secs=43,
+    dict(n=2, clock="0:17", secs=41,
          cn="背景＋資料。四個數字只需語氣帶過，唔好逐個讀出嚟；重點係「所以只能靠平台數據」。",
          say=["Hong Kong has very expensive housing, and every flat let to tourists is a flat not "
               "let to a family.",
@@ -81,7 +81,7 @@ SCRIPT = [
               "Everything you see tonight comes from those three files."],
          point=["Sweep your hand across the four numbers; do not read each one."]),
 
-    dict(n=3, clock="1:00", secs=49,
+    dict(n=3, clock="1:00", secs=48,
          cn="供給結構＋法律界線。左邊講「賣房間唔係賣屋」，右邊講 28 日界線，兩句就夠。",
          say=["Two facts about the supply.",
               "First the room mix. Among the 5,603 listings with a price, 63 per cent are private "
@@ -107,13 +107,18 @@ SCRIPT = [
                 "Point at the last line on the slide when you say \"one dataset\"."],
          handover="\"Part 2 answers the first question — [Name 2].\""),
 
-    dict(n=24, clock="2:13", secs=28,
+    dict(n=24, clock="2:13", secs=52,
          cn="限制。語氣要穩定，唔好道歉；每點一句，講完即走。",
          say=["What this study cannot tell you.",
-              "It is one snapshot, so no trends. Prices are asking prices, not what guests paid.",
-              "Our occupancy measure is a proxy, because hosts block days by hand.",
-              "And we show that listings and rents are concentrated in the same districts — not "
-              "that one causes the other."],
+              "It is one snapshot, so no trends.",
+              "Prices are asking prices, not what guests paid — and because they are asked rates "
+              "before discount, every price we quote is an upper bound.",
+              "Our occupancy measure is a proxy, because hosts block days by hand. That makes the "
+              "market look busier than it is, so the dormant third is, if anything, an "
+              "understatement.",
+              "And we see one platform only — direct serviced-apartment lets are invisible to us.",
+              "Finally, we show that listings and rents are concentrated in the same districts, "
+              "not that one causes the other."],
          point=None),
 
     dict(n=25, clock="2:41", secs=26,
@@ -125,7 +130,7 @@ SCRIPT = [
               "Each member's session log is in the submission."],
          point=None),
 
-    dict(n=26, clock="3:07", secs=43,
+    dict(n=26, clock="3:07", secs=42,
          cn="答案頁（新增）。四句快速回收，然後慢下來講紅色那句 —— 這句係全場最值錢。",
          say=["So, four answers.",
               "Who supplies it: 63 per cent of listings belong to operators with ten or more.",
@@ -205,6 +210,10 @@ def words_of(item):
 
 def plan_table():
     rows = [["Slide", "Clock", "Seconds", "Words", "Section"]]
+    elapsed = 0
+    for it in SCRIPT:                     # clocks are derived, never hand-typed
+        it["clock"] = f"{elapsed // 60}:{elapsed % 60:02d}"
+        elapsed += it["secs"]
     for it in SCRIPT:
         section = ("Introduction" if it["n"] <= 4 else "Conclusion")
         rows.append([str(it["n"]), it["clock"], str(it["secs"]), str(words_of(it)), section])
@@ -232,6 +241,9 @@ def plan_table():
 def build() -> str:
     out = ROOT / "script" / "CDS3004_My_Part_Script_4min.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)
+    total_words = sum(words_of(i) for i in SCRIPT)
+    header = (f"CDS3004 — my part: introduction and conclusion · {total_words} words · "
+              f"about {total_words/120:.1f} min at 120 wpm")
     doc = BaseDocTemplate(str(out), pagesize=A4, leftMargin=2.0 * cm, rightMargin=2.0 * cm,
                           topMargin=1.9 * cm, bottomMargin=1.7 * cm,
                           title="My part — introduction and conclusion (4 minutes)")
@@ -241,8 +253,7 @@ def build() -> str:
         canvas.saveState()
         canvas.setFont("Helvetica", 7.5)
         canvas.setFillColor(MUTED)
-        canvas.drawString(doc.leftMargin, H - 1.25 * cm,
-                          "CDS3004 — my part: introduction and conclusion · 4:00 at 120 wpm")
+        canvas.drawString(doc.leftMargin, H - 1.25 * cm, header)
         canvas.setStrokeColor(colors.HexColor("#DDDDDD"))
         canvas.line(doc.leftMargin, H - 1.42 * cm, W - doc.rightMargin, H - 1.42 * cm)
         canvas.drawCentredString(W / 2, 1.0 * cm, str(d.page))
@@ -251,13 +262,13 @@ def build() -> str:
     doc.addPageTemplates([PageTemplate(id="p", frames=[frame], onPage=deco)])
 
     story = [Paragraph("My part — introduction and conclusion", S["title"])]
-    total_w = sum(words_of(i) for i in SCRIPT)
+    total_w = total_words
     story.append(Paragraph(
-        f"At 120 words per minute, four minutes allows about 480 words. This script is "
-        f"{total_w} words, so pure speech runs {total_w/120:.1f} minutes; add breathing pauses and "
-        "two slide changes and you land at 4:05–4:15. To finish exactly at 4:00, drop "
-        "\"We see one platform only\" on slide 24 (saves about 6 seconds) and keep the pause after "
-        "the hook short.", S["sub"]))
+        f"At 120 words per minute, this script ({total_w} words) runs "
+        f"{total_w/120:.1f} minutes of pure speech; with pauses and two slide changes expect about "
+        f"{total_w/120 + 0.4:.1f} minutes. That is deliberately longer than 4:00 — slide 24 now "
+        "carries the direction-of-bias lines. If the group enforces 4:00 exactly, the saving has to "
+        "come from the slides before yours, not from this script.", S["sub"]))
     story.append(plan_table())
     story.append(Spacer(1, 0.25 * cm))
     story.append(Paragraph(
