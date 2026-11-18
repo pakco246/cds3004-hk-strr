@@ -168,3 +168,45 @@ def run() -> None:
 
 if __name__ == "__main__":
     run()
+
+
+def fig_map_wide() -> str:
+    """Wide version of the segment map, sized for the team deck's map slot."""
+    from sklearn.cluster import KMeans
+
+    import segmentation as sg
+    from data import load_listings
+
+    plt.rcParams.update(PLOT_RC)
+    df = load_listings()
+    work, X, Xs = sg.build_matrix(df)
+    lab = KMeans(n_clusters=5, n_init=20, random_state=42).fit_predict(Xs)
+    lab = sg.relabel_by_price(work, lab)
+    profiles, _ = sg.profile_segments(work, lab)
+    names = profiles["name"].to_dict()
+
+    palette = {
+        "Budget room blocks (dormant)": "#DC2626",
+        "Small budget operators": "#ED7D31",
+        "Standard mid-market": "#0F2942",
+        "Active superhost listings": "#2E8B7F",
+        "Premium entire homes": "#6A3D9A",
+    }
+    fig, ax = plt.subplots(figsize=(9.6, 5.2))
+    for s in sorted(set(lab), key=lambda x: names.get(x, "")):
+        m = lab == s
+        nm = names.get(s, f"S{s}")
+        ax.scatter(work["longitude"].values[m], work["latitude"].values[m],
+                   s=13, alpha=0.6, linewidths=0,
+                   color=palette.get(nm, "#64748B"),
+                   label=f"{nm} (n={m.sum():,})")
+    ax.set_aspect("equal", adjustable="datalim")
+    ax.set_xlim(113.84, 114.42)
+    ax.set(xlabel="Longitude", ylabel="Latitude")
+    ax.tick_params(labelsize=13)
+    ax.xaxis.label.set_size(13)
+    ax.yaxis.label.set_size(13)
+    ax.legend(markerscale=2.2, fontsize=9.5, loc="upper left", frameon=True, framealpha=0.92)
+    fig.savefig(FIG / "figB5_map_wide.png")
+    plt.close(fig)
+    return "figB5_map_wide.png"
