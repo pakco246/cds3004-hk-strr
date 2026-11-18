@@ -62,59 +62,61 @@ S = {
 
 # (slide, clock, seconds, cn cue, say lines, point lines, handover)
 SCRIPT = [
-    dict(n=1, clock="0:00", secs=18,
+    dict(n=1, clock="0:00", secs=17,
          cn="標題頁＋hook。紅字那句要慢，說完停半秒再繼續，不要急著報組員名單。",
          say=["Good morning. We are group five, and our topic is short-term renting in Hong Kong.",
               "Nearly half of the listings in our data have never had a single guest.",
               "We wanted to know why."],
          point=["The red line under the title is the hook — say it, then pause before the next slide."]),
 
-    dict(n=2, clock="0:18", secs=50,
+    dict(n=2, clock="0:17", secs=43,
          cn="背景＋資料。四個數字只需語氣帶過，唔好逐個讀出嚟；重點係「所以只能靠平台數據」。",
          say=["Hong Kong has very expensive housing, and every flat let to tourists is a flat not "
               "let to a family.",
-              "But the government publishes no register of short-term rentals, so the only way to "
-              "see this market is through the platforms.",
+              "But there is no public register of short-term rentals, so the only way to see this "
+              "market is through the platforms.",
               "We used one public snapshot from Inside Airbnb, taken on the twentieth of "
               "September: 6,614 listings, 1,533 hosts, two point four million days of calendar "
               "data, and about 122,000 reviews.",
-              "That gives us price, size, location, and whether the calendar is open.",
-              "Everything you see in the next eighteen minutes comes from those three files."],
+              "Everything you see tonight comes from those three files."],
          point=["Sweep your hand across the four numbers; do not read each one."]),
 
-    dict(n=3, clock="1:08", secs=42,
+    dict(n=3, clock="1:00", secs=49,
          cn="供給結構＋法律界線。左邊講「賣房間唔係賣屋」，右邊講 28 日界線，兩句就夠。",
          say=["Two facts about the supply.",
               "First the room mix. Among the 5,603 listings with a price, 63 per cent are private "
               "rooms, 35 per cent are whole flats, and 2 per cent are shared or hotel rooms. So "
               "this market sells mostly rooms, not homes.",
               "Second, the legal line. Under Cap 349, stays under 28 days need a guesthouse "
-              "licence; 28 days or more do not.",
-              "That boundary is why the market splits between nightly tourists and long-stay "
-              "tenants."],
-         point=["Left bars: point at the top bar only. Right panel: point at the '28-Day' heading."]),
+              "licence — and the maximum penalty is a HK$500,000 fine and three years in prison.",
+              "Twenty-eight days or more sits outside the licence, and that boundary splits the "
+              "market between nightly tourists and long-stay tenants."],
+         point=["Left: point at the top bar only.",
+                "Right: point at \"Maximum Penalty\" while you say the fine and the prison term — "
+                "that line is on the slide, so let the room read it with you."]),
 
-    dict(n=4, clock="1:50", secs=22,
+    dict(n=4, clock="1:49", secs=24,
          cn="路線圖（新增）。這頁的功能係交接，唔係內容：講完四個問題就交棒。",
          say=["We asked four questions, and each needed a different technique.",
               "Who supplies the market? Concentration analysis.",
               "Is it one market or several? Clustering.",
               "What drives the price? Gradient boosting, honestly validated.",
-              "Which combinations mean expensive? Association rules."],
-         point=["Read the four questions as a list, one beat each — no explanation, that is Part 2."],
+              "Which combinations mean expensive? Association rules.",
+              "One dataset: 6,614 listings, four techniques, four speakers."],
+         point=["Read the four questions as a list, one beat each — no explanation, that is Part 2.",
+                "Point at the last line on the slide when you say \"one dataset\"."],
          handover="\"Part 2 answers the first question — [Name 2].\""),
 
-    dict(n=24, clock="2:12", secs=30,
+    dict(n=24, clock="2:13", secs=28,
          cn="限制。語氣要穩定，唔好道歉；每點一句，講完即走。",
-         say=["Before the end, what this study cannot tell you.",
+         say=["What this study cannot tell you.",
               "It is one snapshot, so no trends. Prices are asking prices, not what guests paid.",
-              "Our occupancy measure is a proxy, because hosts block days by hand. We see one "
-              "platform only.",
+              "Our occupancy measure is a proxy, because hosts block days by hand.",
               "And we show that listings and rents are concentrated in the same districts — not "
               "that one causes the other."],
          point=None),
 
-    dict(n=25, clock="2:42", secs=25,
+    dict(n=25, clock="2:41", secs=26,
          cn="Agent 那一頁：agent 做實作，人做決定，人抓到錯誤。最後一句預告下一頁。",
          say=["The course asks how we used AI.",
               "The agent wrote the cleaning pipeline and every figure you have seen. We chose the "
@@ -123,7 +125,7 @@ SCRIPT = [
               "Each member's session log is in the submission."],
          point=None),
 
-    dict(n=26, clock="3:07", secs=40,
+    dict(n=26, clock="3:07", secs=43,
          cn="答案頁（新增）。四句快速回收，然後慢下來講紅色那句 —— 這句係全場最值錢。",
          say=["So, four answers.",
               "Who supplies it: 63 per cent of listings belong to operators with ten or more.",
@@ -135,13 +137,13 @@ SCRIPT = [
               "in training and test. Split by host, it is 0.75."],
          point=["Slow down only for the red line. Everything above it stays at normal pace."]),
 
-    dict(n=27, clock="3:47", secs=20,
+    dict(n=27, clock="3:50", secs=19,
          cn="收尾。三句就停，唔好再加新內容；停一秒，然後講「questions」。",
          say=["Three things to take away.",
-              "This market is professional. A third of it is dormant. And price is predictable "
-              "when you validate honestly.",
+              "63 per cent come from commercial operators. A third of the market is dormant. And "
+              "capacity and unit type drive the price.",
               "Thank you — we are happy to take questions."],
-         point=None),
+         point=["Point at each of the three cards as you say its number."]),
 ]
 
 QA = [
@@ -157,6 +159,10 @@ QA = [
      "Because the same host appeared in training and test. Split by host, it is 0.75 — and a "
      "separate held-out set of hosts gives 0.78.",
      "0.81 是 host 洩漏；按房東分組 0.75，holdout 0.78。"),
+    ("Where does the HK$500,000 penalty come from?",
+     "Cap 349, the Hotel and Guesthouse Accommodation Ordinance — that is the statutory maximum "
+     "for operating a guesthouse without a licence.",
+     "出自 Cap 349 條例訂明的最高罰則；如被追問請對方查該條例第 5 條。"),
     ("Where do the OLA enforcement numbers come from?",
      "Not from our analysis — that slide's figures come from the Home Affairs Department's "
      "enforcement statistics, not from the Inside Airbnb data.",
