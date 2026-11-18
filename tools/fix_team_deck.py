@@ -199,6 +199,18 @@ def main() -> None:
             changes.append("Slide 22: '28+ day minimum stays shape pricing' (untested) → "
                            "stated as legal fact")
 
+    # --------------------------------------------------------------- slide 21/22
+    s = prs.slides[20]
+    set_bullet(shape_by_id(s, 7), "Filter Dormant Inventory:",
+               " 43.6% of listings have never been reviewed.")
+    changes.append("Slide 21: 'one-third of listings generate zero reviews' (33%) → the measured "
+                   "43.6% have never been reviewed")
+    s = prs.slides[21]
+    set_bullet(shape_by_id(s, 13), "Active Supply:",
+               " 33% dormant room blocks (median 0 reviews).")
+    changes.append("Slide 22: '33% dormant room blocks (0 reviews)' → '(median 0 reviews)', "
+                   "so the 33% and the review statistic are not confused")
+
     prs.save(DST)
     print(f"saved -> {DST.name}")
     for c in changes:

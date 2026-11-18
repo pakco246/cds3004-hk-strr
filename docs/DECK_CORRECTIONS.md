@@ -100,3 +100,45 @@ After the corrections the deck was scanned for every superseded value
 `Stay Effect`): none remain, in slide text, tables or speaker notes. Every number
 on the deck now traces to `outputs/metrics_*.json` or `outputs/tbl_*.csv`, apart
 from the two externally sourced items listed above.
+
+---
+
+## 7. Checked against the project outputs (not against another deck)
+
+Every numeric claim in the corrected deck was matched to a computed value from
+`src/data.py` + `outputs/`. 22 checks:
+
+| Claim in deck | Deck says | Computed | Result |
+|---|---|---|---|
+| Listings | 6,614 | 6,614 | pass |
+| Hosts | 1,533 | 1,533 | pass |
+| Priced listings / share | 5,603 / 84.7% | 5,603 / 84.7% | pass |
+| Mean · median nightly rate | HK$838 · HK$475 | 838.0 · 475.0 | pass |
+| Room mix (private/entire/shared+hotel) | 63.0% (3,529) / 35.1% (1,966) / 1.9% (108) | identical | pass |
+| Hosts with 10+ listings | 63% | 63.0% | pass |
+| Listings from 2+ hosts | 84.6% | 84.55% | pass |
+| Mean listings per host | 4.3 | 4.31 | pass |
+| Largest account | 344 | 344 | pass |
+| Solo hosts' share of supply | 15.5% | 15.5% | pass |
+| Top 10% of hosts | "over two-thirds" | 68.1% | pass |
+| Three districts' share | 78% | 78.1% | pass |
+| Three districts' counts | 2,618 / 1,408 / 1,137 / 1,451 | identical | pass |
+| Listings clustered | 5,603 | 5,603 | pass |
+| Dormant segment | 33% · 1,854 · HK$177 · 96% · 0 reviews | identical | pass |
+| Segment sizes | 2,314 / 1,854 / 651 / 569 / 215 | identical | pass |
+| Segment district shares (slide 13) | 52/30 · 30/25/23 · 56/11 · 37/23/10 · 54 | `tbl_segment_districts.csv` | pass |
+| Premium cut-off | HK$918 = top 25% | 918.0 / 25.1% | pass |
+| Positive class size | "roughly 1,400" | 1,405 | pass |
+| Model scores | 86% · 0.75 · 0.92 · 0.78 | 0.860 · 0.748 · 0.925 · 0.778 | pass |
+| Capacity multiplier | 3.3× | 3.29× | pass |
+| Annual revenue per unit | HK$26,739 mean · median HK$0 | 26,739.3 · 0.0 | pass |
+| Zero-review share (slide 21) | **was** "one-third" | **43.6%** | **fixed** |
+| Dormant segment reviews (slide 22) | **was** "(0 reviews)" | median 0, not all | **fixed** |
+
+### Two statements in images that I cannot edit
+
+1. **Slide 6 chart annotation** says "one 50+ account, 511 listings". The 50–99
+   band actually holds **511 listings across 7 accounts**; no single account has
+   511. Harmless, but wrong if anyone reads the axis note closely.
+2. **Slide 9 table** (OLA inspections and convictions) is external data with no
+   source in the project. See §5 above — cite it or cut the slide.
