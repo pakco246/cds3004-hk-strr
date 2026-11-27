@@ -25,3 +25,6 @@ CDS3004_GroupProject_Submission/
 
 # local dependency install (see requirements.txt)
 .pylib/
+
+# rendered slide previews (local QA only)
+slides/preview*/
