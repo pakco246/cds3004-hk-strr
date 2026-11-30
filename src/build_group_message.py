@@ -86,7 +86,11 @@ S = {
     "li": ParagraphStyle("li", fontName=CJK, fontSize=9.2, leading=13.2,
                          textColor=GREY, alignment=TA_JUSTIFY, spaceAfter=2,
                          leftIndent=12, bulletIndent=3),
-    "code": ParagraphStyle("c", fontName="Courier", fontSize=7.2, leading=9.2,
+    # Code blocks use the embedded CJK font too, NOT Courier: Courier has no
+    # Chinese glyphs, so a listing name inside a code block (e.g. the
+    # "Sunrise inn 陽光旅館 …" output line) would render as a row of tofu
+    # boxes. MSYH is monospaced enough for this purpose.
+    "code": ParagraphStyle("c", fontName=CJK, fontSize=7.6, leading=9.8,
                            textColor=colors.HexColor("#1A1A1A"), spaceAfter=1),
     "cn": ParagraphStyle("cn", fontName=CJK, fontSize=9, leading=13,
                          textColor=GREY, spaceAfter=4),
@@ -392,7 +396,8 @@ def _rich(text: str, style: ParagraphStyle) -> Paragraph:
     text = _sanitise(text)
     text = html.escape(text, quote=False)
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text, flags=re.S)
-    text = re.sub(r"`(.+?)`", r'<font face="Courier" size="8">\1</font>', text, flags=re.S)
+    text = re.sub(r"`(.+?)`", r'<font face="%s" size="8">\1</font>' % CJK,
+                  text, flags=re.S)
     text = re.sub(r"\[(.+?)\]\((.+?)\)",
                   r'<link href="\2" color="#1F4E79"><u>\1</u></link>', text, flags=re.S)
     return Paragraph(text, style)
@@ -403,7 +408,8 @@ def _cell(text: str, style: ParagraphStyle) -> Paragraph:
     text = _sanitise(text)
     text = html.escape(text, quote=False)
     text = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", text, flags=re.S)
-    text = re.sub(r"`(.+?)`", r'<font face="Courier" size="7.6">\1</font>', text, flags=re.S)
+    text = re.sub(r"`(.+?)`", r'<font face="%s" size="7.8">\1</font>' % CJK,
+                  text, flags=re.S)
     # Markdown link -> linked label; the raw URL is dropped (it is too long
     # for a table cell and the PDF already carries the link target).
     text = re.sub(r"\[(.+?)\]\((.+?)\)",
