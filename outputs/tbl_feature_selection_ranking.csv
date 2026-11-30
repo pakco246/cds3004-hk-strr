@@ -1,0 +1,49 @@
+feature,mutual_information,mi_rank,rfe_rank,rfe_position,in_mi_top20,in_rfe_top20
+host_listings,0.16469,1,2,2,True,True
+accommodates,0.15912,2,4,4,True,True
+property_type_g,0.14649,3,3,3,True,True
+bedrooms,0.12369,4,10,10,True,True
+room_type,0.11284,5,8,8,True,True
+minimum_nights,0.10026,6,7,7,True,True
+amenity_count,0.09093,7,5,5,True,True
+beds,0.09004,8,16,16,True,True
+n_amenity_buckets,0.06201,9,11,11,True,True
+availability_365,0.05034,10,1,1,True,True
+open_rate_365,0.04961,11,9,9,True,True
+review_scores_rating,0.03549,12,20,20,True,True
+review_scores_cleanliness,0.03452,13,17,17,True,True
+am_Dedicated workspace,0.03389,14,21,21,True,False
+am_Heating,0.03254,15,26,26,True,False
+days_since_last_review,0.03133,16,12,12,True,True
+desc_len,0.02895,17,6,6,True,True
+am_Gym,0.02843,18,22,22,True,False
+has_review_scores,0.02782,19,44,44,True,False
+reviews_per_month_calc,0.02663,20,18,18,True,True
+number_of_reviews_ltm,0.02621,21,25,25,False,False
+number_of_reviews,0.02479,22,19,19,False,True
+listing_age_days,0.02468,23,14,14,False,True
+review_scores_location,0.02332,24,24,24,False,False
+am_Bathtub,0.02296,25,38,38,False,False
+am_Pets allowed,0.02143,26,32,32,False,False
+review_scores_value,0.02109,27,23,23,False,False
+am_Balcony/view,0.01781,28,37,37,False,False
+am_Washer/dryer,0.01749,29,36,36,False,False
+district,0.01474,30,15,15,False,True
+am_Self check-in,0.01427,31,34,34,False,False
+am_Pool,0.01345,32,40,40,False,False
+bathrooms,0.01332,33,29,29,False,False
+superhost,0.0133,34,41,41,False,False
+name_len,0.01025,35,13,13,False,True
+am_Parking,0.00925,36,30,30,False,False
+am_Breakfast,0.0091,37,42,42,False,False
+number_of_reviews_l30d,0.00734,38,39,39,False,False
+am_Wifi,0.00655,39,45,45,False,False
+am_Air conditioning,0.0063,40,46,46,False,False
+host_identity_verified,0.00344,41,47,47,False,False
+am_Hot tub,0.00303,42,43,43,False,False
+am_Smoke alarm,0.00287,43,27,27,False,False
+am_EV charger,0.00125,44,48,48,False,False
+am_Elevator,0.0,45,31,31,False,False
+am_Kitchen,0.0,46,28,28,False,False
+am_Long-term stays,0.0,47,33,33,False,False
+am_Private entrance,0.0,48,35,35,False,False

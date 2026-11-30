@@ -1,0 +1,307 @@
+{
+  "n_rows": 5603,
+  "n_features_raw": 48,
+  "n_hosts": 1194,
+  "premium_rate": 0.2508,
+  "premium_threshold_hkd": 918.0,
+  "model": "Gradient boosting",
+  "protocol": "StratifiedGroupKFold(5) on host_id with GridSearchCV(GroupKFold(3)) inside each outer fold, RANDOM_STATE=42; identical to src/classification.py",
+  "selectors": {
+    "mutual_information": "sklearn mutual_info_classif, random_state=42",
+    "rfe": "sklearn RFE with RandomForestClassifier(n_estimators=200, class_weight='balanced_subsample'), one feature eliminated per step",
+    "categorical_handling": "ordinal-encoded for ranking only; the cross-validation uses the original one-hot pipeline"
+  },
+  "mi_top10": [
+    "host_listings",
+    "accommodates",
+    "property_type_g",
+    "bedrooms",
+    "room_type",
+    "minimum_nights",
+    "amenity_count",
+    "beds",
+    "n_amenity_buckets",
+    "availability_365"
+  ],
+  "mi_top20": [
+    "host_listings",
+    "accommodates",
+    "property_type_g",
+    "bedrooms",
+    "room_type",
+    "minimum_nights",
+    "amenity_count",
+    "beds",
+    "n_amenity_buckets",
+    "availability_365",
+    "open_rate_365",
+    "review_scores_rating",
+    "review_scores_cleanliness",
+    "am_Dedicated workspace",
+    "am_Heating",
+    "days_since_last_review",
+    "desc_len",
+    "am_Gym",
+    "has_review_scores",
+    "reviews_per_month_calc"
+  ],
+  "rfe_top10": [
+    "availability_365",
+    "host_listings",
+    "property_type_g",
+    "accommodates",
+    "amenity_count",
+    "desc_len",
+    "minimum_nights",
+    "room_type",
+    "open_rate_365",
+    "bedrooms"
+  ],
+  "rfe_top20": [
+    "availability_365",
+    "host_listings",
+    "property_type_g",
+    "accommodates",
+    "amenity_count",
+    "desc_len",
+    "minimum_nights",
+    "room_type",
+    "open_rate_365",
+    "bedrooms",
+    "n_amenity_buckets",
+    "days_since_last_review",
+    "name_len",
+    "listing_age_days",
+    "district",
+    "beds",
+    "review_scores_cleanliness",
+    "reviews_per_month_calc",
+    "number_of_reviews",
+    "review_scores_rating"
+  ],
+  "overlap": {
+    "20": {
+      "n_overlap": 16,
+      "jaccard": 0.6667,
+      "shared": [
+        "host_listings",
+        "accommodates",
+        "property_type_g",
+        "bedrooms",
+        "room_type",
+        "minimum_nights",
+        "amenity_count",
+        "beds",
+        "n_amenity_buckets",
+        "availability_365",
+        "open_rate_365",
+        "review_scores_rating",
+        "review_scores_cleanliness",
+        "days_since_last_review",
+        "desc_len",
+        "reviews_per_month_calc"
+      ],
+      "mi_only": [
+        "am_Dedicated workspace",
+        "am_Heating",
+        "am_Gym",
+        "has_review_scores"
+      ],
+      "rfe_only": [
+        "name_len",
+        "listing_age_days",
+        "district",
+        "number_of_reviews"
+      ]
+    },
+    "10": {
+      "n_overlap": 8,
+      "jaccard": 0.6667,
+      "shared": [
+        "host_listings",
+        "accommodates",
+        "property_type_g",
+        "bedrooms",
+        "room_type",
+        "minimum_nights",
+        "amenity_count",
+        "availability_365"
+      ],
+      "mi_only": [
+        "beds",
+        "n_amenity_buckets"
+      ],
+      "rfe_only": [
+        "desc_len",
+        "open_rate_365"
+      ]
+    }
+  },
+  "overlap_all_features": 48,
+  "cv_fixed_subset": {
+    "full": {
+      "accuracy": 0.881,
+      "balanced_accuracy": 0.8218,
+      "precision": 0.7981,
+      "recall": 0.7032,
+      "f1": 0.7476,
+      "roc_auc": 0.9251,
+      "per_class": {
+        "premium": {
+          "precision": 0.7981,
+          "recall": 0.7032
+        },
+        "standard": {
+          "precision": 0.9045,
+          "recall": 0.9404
+        }
+      },
+      "n_features": 48
+    },
+    "mi_top20": {
+      "accuracy": 0.8806,
+      "balanced_accuracy": 0.8216,
+      "precision": 0.7968,
+      "recall": 0.7032,
+      "f1": 0.7471,
+      "roc_auc": 0.9136,
+      "per_class": {
+        "premium": {
+          "precision": 0.7968,
+          "recall": 0.7032
+        },
+        "standard": {
+          "precision": 0.9044,
+          "recall": 0.94
+        }
+      },
+      "n_features": 20
+    },
+    "mi_top10": {
+      "accuracy": 0.8663,
+      "balanced_accuracy": 0.8083,
+      "precision": 0.7547,
+      "recall": 0.6918,
+      "f1": 0.7219,
+      "roc_auc": 0.8967,
+      "per_class": {
+        "premium": {
+          "precision": 0.7547,
+          "recall": 0.6918
+        },
+        "standard": {
+          "precision": 0.8997,
+          "recall": 0.9247
+        }
+      },
+      "n_features": 10
+    }
+  },
+  "cv_fold_local_mi": {
+    "mi_top20": {
+      "accuracy": 0.8715,
+      "balanced_accuracy": 0.8108,
+      "precision": 0.7738,
+      "recall": 0.689,
+      "f1": 0.7289,
+      "roc_auc": 0.9057,
+      "per_class": {
+        "premium": {
+          "precision": 0.7738,
+          "recall": 0.689
+        },
+        "standard": {
+          "precision": 0.8996,
+          "recall": 0.9326
+        }
+      },
+      "n_features": 20
+    },
+    "mi_top10": {
+      "accuracy": 0.8663,
+      "balanced_accuracy": 0.8083,
+      "precision": 0.7547,
+      "recall": 0.6918,
+      "f1": 0.7219,
+      "roc_auc": 0.8967,
+      "per_class": {
+        "premium": {
+          "precision": 0.7547,
+          "recall": 0.6918
+        },
+        "standard": {
+          "precision": 0.8997,
+          "recall": 0.9247
+        }
+      },
+      "n_features": 10
+    }
+  },
+  "comparison_table": [
+    {
+      "feature_set": "full",
+      "n_features": 48,
+      "accuracy": 0.881,
+      "balanced_accuracy": 0.8218,
+      "f1": 0.7476,
+      "roc_auc": 0.9251,
+      "precision": 0.7981,
+      "recall": 0.7032,
+      "premium_recall": 0.7032,
+      "premium_precision": 0.7981,
+      "standard_recall": 0.9404,
+      "standard_precision": 0.9045
+    },
+    {
+      "feature_set": "mi_top20",
+      "n_features": 20,
+      "accuracy": 0.8806,
+      "balanced_accuracy": 0.8216,
+      "f1": 0.7471,
+      "roc_auc": 0.9136,
+      "precision": 0.7968,
+      "recall": 0.7032,
+      "premium_recall": 0.7032,
+      "premium_precision": 0.7968,
+      "standard_recall": 0.94,
+      "standard_precision": 0.9044
+    },
+    {
+      "feature_set": "mi_top10",
+      "n_features": 10,
+      "accuracy": 0.8663,
+      "balanced_accuracy": 0.8083,
+      "f1": 0.7219,
+      "roc_auc": 0.8967,
+      "precision": 0.7547,
+      "recall": 0.6918,
+      "premium_recall": 0.6918,
+      "premium_precision": 0.7547,
+      "standard_recall": 0.9247,
+      "standard_precision": 0.8997
+    }
+  ],
+  "deltas": {
+    "top20_vs_full": {
+      "accuracy": -0.0004,
+      "balanced_accuracy": -0.0002,
+      "f1": -0.0005,
+      "roc_auc": -0.0115,
+      "premium_recall": 0.0,
+      "standard_recall": -0.0004,
+      "premium_precision": -0.0013,
+      "standard_precision": -0.0001
+    },
+    "top10_vs_full": {
+      "accuracy": -0.0147,
+      "balanced_accuracy": -0.0135,
+      "f1": -0.0257,
+      "roc_auc": -0.0284,
+      "premium_recall": -0.0114,
+      "standard_recall": -0.0157,
+      "premium_precision": -0.0434,
+      "standard_precision": -0.0048
+    }
+  },
+  "figure": "fig16_feature_selection.png"
+}

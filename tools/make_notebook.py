@@ -38,7 +38,8 @@ This notebook is the reproducible record of the project. It runs the full pipeli
 2. **Exploratory analysis** — price distribution, district supply, host concentration.
 3. **Segmentation** — K-Means vs Ward vs DBSCAN, k chosen by silhouette.
 4. **Classification** — premium price prediction with nested, host-grouped cross-validation.
-5. **Association rules** — which attribute and amenity bundles imply a premium listing.
+5. **Feature selection** — mutual information and RFE selectors, then the same nested CV on the subsets.
+6. **Association rules** — which attribute and amenity bundles imply a premium listing.
 
 Data source: Inside Airbnb, Hong Kong extract scraped **20 September 2026**
 (`data/raw/{listings,calendar,reviews}.csv.gz`). Run time for the whole notebook: about 4 minutes.
@@ -56,7 +57,7 @@ sys.path.insert(0, str(ROOT / "src"))
 import pandas as pd, numpy as np
 pd.set_option("display.width", 160, "display.max_columns", 40)
 
-import config, data, eda, segmentation, classification, rules
+import config, data, eda, segmentation, classification, feature_selection, rules
 from IPython.display import Image, display, Markdown
 
 print("project root :", ROOT)
@@ -132,6 +133,28 @@ host-disjoint hold-out agrees (F1 0.778, AUC 0.917). The gap to the random-fold 
 **host-level leakage of 6.6 F1 points** — the single most important methodological result in the project.
 Permutation importance says capacity dominates and amenities contribute little."""),
 
+    (MD, """## 4b. Feature selection (RQ3)
+
+Permutation importance is *post-hoc*. This step selects features *before* the model is built: mutual
+information (filter) and recursive feature elimination with a random forest (wrapper). Then the same
+nested, host-grouped cross-validation is re-run on the mutual-information top-20 and top-10 subsets —
+same seed, same folds, same hyper-parameter grid — so the cost of reducing the feature set is measured
+rather than assumed.
+
+A leakage-free variant recomputes the mutual-information ranking **inside each outer training fold**,
+so the selector never sees the rows it must later predict. Both versions are reported."""),
+    (CODE, """fs_metrics = feature_selection.run()
+print()
+display(pd.read_csv(config.OUT/"tbl_feature_selection.csv"))
+display(pd.read_csv(config.OUT/"tbl_feature_selection_overlap.csv"))"""),
+    (CODE, """display(Image(filename=str(config.FIG/"fig16_feature_selection.png")))"""),
+    (MD, """**Interpretation.** The two selectors agree on 16 of the top 20 features (Jaccard 0.67) and on
+8 of the top 10; the disagreements are all in the tail. Dropping from 48 to 20 features costs 0.0005 F1
+and 0.0115 ROC-AUC — essentially free. Dropping to 10 costs 2.6 F1 points, and the loss falls on the
+**premium** class: premium precision falls from 0.798 to 0.755 while standard recall barely moves. The
+fold-local version confirms the ordering (top-20 F1 0.729, top-10 F1 0.722), so the conclusion does not
+depend on the selection having been made in-sample."""),
+
     (MD, """## 5. Association rules (RQ4)
 
 Listings become transactions of discretised attributes (price tier, room type, region, host type,
@@ -166,6 +189,10 @@ clustering found, from a third independent method."""),
                            if m["model"] == clf_metrics["best_model"]),
     "holdout_f1": clf_metrics["holdout"]["f1"],
     "holdout_auc": clf_metrics["holdout"]["roc_auc"],
+    "feature_selection_overlap_top20": fs_metrics["overlap"]["20"]["n_overlap"],
+    "f1_all_features": fs_metrics["cv_fixed_subset"]["full"]["f1"],
+    "f1_mi_top20": fs_metrics["cv_fixed_subset"]["mi_top20"]["f1"],
+    "f1_mi_top10": fs_metrics["cv_fixed_subset"]["mi_top10"]["f1"],
     "rules_mined": rule_metrics["n_rules"],
 }
 display(pd.Series(summary, name="value").to_frame())

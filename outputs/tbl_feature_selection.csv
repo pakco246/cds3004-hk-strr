@@ -1,0 +1,4 @@
+feature_set,n_features,accuracy,balanced_accuracy,f1,roc_auc,precision,recall,premium_recall,premium_precision,standard_recall,standard_precision
+full,48,0.881,0.8218,0.7476,0.9251,0.7981,0.7032,0.7032,0.7981,0.9404,0.9045
+mi_top20,20,0.8806,0.8216,0.7471,0.9136,0.7968,0.7032,0.7032,0.7968,0.94,0.9044
+mi_top10,10,0.8663,0.8083,0.7219,0.8967,0.7547,0.6918,0.6918,0.7547,0.9247,0.8997

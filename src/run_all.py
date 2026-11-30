@@ -17,6 +17,7 @@ matplotlib.use("Agg")
 
 import classification
 import eda
+import feature_selection
 import rules
 import segmentation
 from config import OUT
@@ -33,6 +34,7 @@ def main(skip_ml: bool = False) -> dict:
     if not skip_ml:
         out["segmentation"] = segmentation.run()
         out["classification"] = classification.run()
+        out["feature_selection"] = feature_selection.run()
         out["rules"] = rules.run()
 
     (OUT / "metrics_all.json").write_text(json.dumps(out, indent=2, default=str))
