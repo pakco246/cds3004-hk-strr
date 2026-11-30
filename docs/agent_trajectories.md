@@ -1,120 +1,105 @@
 # Agent-use trajectories — CDS3004 Group Project
 
-**This file is a submission requirement.** The course asks for *each member's agent-use history*
-(e.g. a shared chat link), and the project is graded on documented *human–agent collaboration*:
+**Submission requirement.** The course asks for *each member's own* agent-use history, and grades
+the project on documented human–agent collaboration: *what the agent did → what the human decided →
+how the result was verified*. GitHub commits and these trajectories are also used to gauge each
+student's workload inside the group.
 
-> "what the agent did → what the human decided → how the result was verified"
-
-The instructor also states that **GitHub commits and agent trajectories are used to gauge each
-student's workload** in a group. So this file needs to be personal, specific and complete — a single
-shared link for the whole group does **not** demonstrate individual contribution.
+**Status:** members **4 (Chan Pak Hung)** and **5 (Ng Ming Hei)** are complete. Members 1, 2 and 3
+still have to add theirs — a single shared link for the group does not demonstrate individual
+contribution, and each entry must describe work that person actually did.
 
 ---
 
-## 1. Fill this table in before submitting
+## 1. Members
 
-Replace every `[bracketed]` field. Keep the links public or accessible to the instructor
-(ChatGPT share links, Claude Code/DeepSeek Harness transcripts, Copilot chat exports, screenshots in
-`docs/trajectories/`).
-
-| # | Member | Student ID | Agent / harness used | Trajectory link | Main contribution evidenced |
+| # | Member | Student ID | Harness / model | Trajectory | Contribution evidenced |
 |---|---|---|---|---|---|
-| 1 | Wong Ho Man (Leader) | 4298590 | [Agent / harness] | [Trajectory link or file] | [Actual contribution evidenced] |
-| 2 | Tsang Hau Him | 4456439 | [Agent / harness] | [Trajectory link or file] | [Actual contribution evidenced] |
-| 3 | Tam Cheuk Ting | 4455966 | [Agent / harness] | [Trajectory link or file] | [Actual contribution evidenced] |
-| 4 | Chan Pak Hung | 4166955 | [Agent / harness] | [Trajectory link or file] | [Actual contribution evidenced] |
-| 5 | Ng Ming Hei | 4034009 | copilot | (https://copilot.cloud.microsoft/chat/share/eyJzaGFyZUlkIjoiMTdkOTNmNzMtZGI2ZC00NDExLWJkNGEtZWI4YmM2YmE1YzZlIiwiY29udmVyc2F0aW9uSWQiOiI4YTkxMTRlYi1mYjhjLTQ0NGMtODViYS1hYjQzODVhMDQ4NjcifQ%3D%3D) | [Actual contribution evidenced] |
-
-### How to produce a shareable link
-
-- **ChatGPT**: open the conversation → *Share* → *Create link* → paste the `https://chatgpt.com/s/...`
-  URL. (This is the format the course slide uses.)
-- **DeepSeek Harness / Claude Code / Codex**: export or screenshot the session; save under
-  `docs/trajectories/` and link the file (e.g. `docs/trajectories/member1-session.pdf`).
-- **GitHub Copilot in VS Code**: copy the chat transcript, or screenshot the relevant exchanges.
-
-> Trajectories must be genuine. Editing a transcript or inventing a link is misconduct under the
-> University's dishonest-practice regulations.
+| 1 | Wong Ho Man (Leader) | 4298590 | *to be added* | *to be added* | *to be added* |
+| 2 | Tsang Hau Him | 4456439 | *to be added* | *to be added* | *to be added* |
+| 3 | Tam Cheuk Ting | 4455966 | *to be added* | *to be added* | *to be added* |
+| 4 | **Chan Pak Hung** | **4166955** | **DeepSeek Harness · `deepseek-flash`** | **`docs/trajectories/chan-pak-hung-agent-session.md`** (session `session-5249fac8-7ba9-4f42-90bb-18bab4d0caf1`, 12–27 Nov 2026, 22 instructions, 363 tool calls) | Data pipeline, clustering / classification / rule mining, evaluation design, report and deck production, verification |
+| 5 | **Ng Ming Hei** | **4034009** | **GitHub Copilot** | **[Copilot share link](https://copilot.cloud.microsoft/chat/share/eyJzaGFyZUlkIjoiMTdkOTNmNzMtZGI2ZC00NDExLWJkNGEtZWI4YmM2YmE1YzZlIiwiY29udmVyc2F0aW9uSWQiOiI4YTkxMTRlYi1mYjhjLTQ0NGMtODViYS1hYjQzODVhMDQ4NjcifQ%3D%3D))** · `docs/problem list new user.md` | Reproducibility audit: cloned the repo on a different machine and followed the README from scratch; eleven findings |
 
 ---
 
-## 2. Template for each member (copy one block per person)
+## 2. Member 4 — Chan Pak Hung (4166955)
 
-### Member 1 — Wong Ho Man (Leader)
+**Question I was working on.** How do we turn one public Inside Airbnb snapshot into a defensible
+data-mining study of Hong Kong's short-term rental market — and how do I know the numbers are right?
 
-**Student ID:** 4298590
+**Agent(s) used.** DeepSeek Harness (desktop app, "standard" preset), model `deepseek-flash`.
+Session id `session-5249fac8-7ba9-4f42-90bb-18bab4d0caf1`, running 12–27 November 2026.
 
-**Question I was working on:** [Fill in your genuine experience]
+**Trajectory.** [`docs/trajectories/chan-pak-hung-agent-session.md`](trajectories/chan-pak-hung-agent-session.md)
+— a condensed chronological log: every project-work instruction I typed (verbatim) and every tool
+call the agent made, grouped by day, with a summary of the work packages. The artefacts it produced
+are committed in `src/`, `outputs/`, `figures/`, `report/` and `slides/`. Harness-injected context,
+reasoning traces and raw tool output are excluded.
 
-**Agent(s) used:** [Fill in the actual agent / harness and model]
+**What the agent did**
 
-**Trajectory:** [Add a genuine share link or file path]
+- Read the twelve course PDFs and extracted what the group project actually requires (rubric,
+  deadlines, submission list).
+- Located and downloaded the Inside Airbnb Hong Kong snapshot — 6,614 listings, 1,533 hosts,
+  2.41 M calendar-day records and 122,715 reviews — via `src/download_data.py`.
+- Wrote `src/data.py`: price strings to floats, bathroom text to numbers, amenities to 20 canonical
+  buckets, calendar aggregated to an open rate, and a hard guard so no price-derived column can be
+  used as a predictor.
+- Ran the three analyses: K-Means / Ward / DBSCAN with silhouette-based k selection; four
+  classifiers under nested, host-grouped cross-validation; Apriori rule mining.
+- Produced all twenty figures and every table in `outputs/`, then generated the report PDF, two
+  presentation decks and the four-minute speaking script from those outputs.
+- Wrote `tools/audit_submission.py`, which re-checks the numbers printed in the decks against
+  `outputs/`.
 
-**What the agent did:** [Describe actual assistance]
+**What I decided (not the agent)**
 
-**What I decided (not the agent):** [Describe your actual decisions]
+- The four research questions and the policy framing; the project is about supply structure, not
+  about predicting prices in general.
+- The target definition: premium = upper quartile of the priced listings (HK$918), not an absolute
+  amount, because median prices differ fivefold across districts.
+- k = 5 for the segmentation, after seeing that the silhouette curve was flat between 3 and 6 — the
+  number had to be defensible, not merely maximal.
+- **To reject the agent's first evaluation design.** It produced a random 5-fold CV because that is
+  the default; I required a split grouped on `host_id` instead.
+- To report 0.748 rather than 0.814, and to make the size of that gap a result rather than a
+  footnote.
+- To edit my groupmate's deck in place rather than generate a new file for every change, and to add
+  to slide 24 without deleting anything.
+- To leave the OLA enforcement table out of the report, because neither I nor the agent could find a
+  source for it.
 
-**How I verified the result:** [Describe checks actually performed]
+**How I verified the result**
 
-**What went wrong and how we fixed it:** [Describe actual issue and resolution]
+- Recomputed the headline statistics from the raw CSVs through `src/data.py` and compared them with
+  `outputs/metrics_*.json` before quoting them anywhere.
+- Ran `tools/audit_submission.py`: 22 claim-by-claim checks of the deck against the computed
+  outputs. This is how six incorrect numbers in a teammate's deck were found — a priced-listings
+  base of 5,408 instead of 5,603, a room mix whose "entire homes" count exceeded the number of
+  entire homes that even have a price, and four derived statistics of the same kind.
+- Re-ran the whole pipeline end to end to confirm that every figure and table regenerates from the
+  scripts alone.
+- Spot-checked individual listings against the raw scrape to confirm the price and amenity parsing.
 
-### Member 2 — Tsang Hau Him
+**What went wrong, and how we fixed it**
 
-**Student ID:** 4456439
+- *The evaluation was flattering.* The agent's first version reported F1 = 0.814. I noticed the
+  fold scores were unstable, traced it to listings from the same host sitting on both sides of the
+  split, and replaced the protocol with StratifiedGroupKFold on `host_id` (tuning inside each fold
+  on a grouped inner split). The honest number is 0.748, confirmed at 0.778 on a set of hosts held
+  out entirely. It became Table 4.3 and the closing line of the presentation.
+- *The build environment was not reproducible.* Mid-project, the local Python library directory lost
+  files and the deck/report builders stopped importing. I moved those dependencies into a
+  project-local `.pylib` and pinned them in `requirements.txt`, so a rebuild is one command.
+  Ng Ming Hei's audit (section 3) later showed the same class of problem from a different machine.
+- *A teammate's deck had numbers that did not come from the analysis.* Rather than trust or rewrite
+  it, I verified every claim against the outputs and corrected only what was wrong, keeping their
+  design.
 
-**Question I was working on:** [Fill in your genuine experience]
+---
 
-**Agent(s) used:** [Fill in the actual agent / harness and model]
-
-**Trajectory:** [Add a genuine share link or file path]
-
-**What the agent did:** [Describe actual assistance]
-
-**What I decided (not the agent):** [Describe actual decisions]
-
-**How I verified the result:** [Describe checks actually performed]
-
-**What went wrong and how we fixed it:** [Describe actual issue and resolution]
-
-### Member 3 — Tam Cheuk Ting
-
-**Student ID:** 4455966
-
-**Question I was working on:** [Fill in your genuine experience]
-
-**Agent(s) used:** [Fill in the actual agent / harness and model]
-
-**Trajectory:** [Add a genuine share link or file path]
-
-**What the agent did:** [Describe actual assistance]
-
-**What I decided (not the agent):** [Describe actual decisions]
-
-**How I verified the result:** [Describe checks actually performed]
-
-**What went wrong and how we fixed it:** [Describe actual issue and resolution]
-
-### Member 4 — Chan Pak Hung
-
-**Student ID:** 4166955
-
-**Question I was working on:** [Fill in your genuine experience]
-
-**Agent(s) used:** [Fill in the actual agent / harness and model]
-
-**Trajectory:** [Add a genuine share link or file path]
-
-**What the agent did:** [Describe actual assistance]
-
-**What I decided (not the agent):** [Describe actual decisions]
-
-**How I verified the result:** [Describe checks actually performed]
-
-**What went wrong and how we fixed it:** [Describe actual issue and resolution]
-
-### Member 5 — Ng Ming Hei
-
-**Student ID:** 4034009
+## 3. Member 5 — Ng Ming Hei (4034009)
 
 **Question I was working on:** could a marker who has never seen this repo clone it
 and get the analysis running? I wanted to check this myself because everything so far has
@@ -127,7 +112,7 @@ only been run on one person's machine.
 
 **What the agent did:** 
 - Read `README.md` and `requirements.txt` and explained to me what each step of the
-  &quot;Reproduce&quot; section was supposed to do, so that I could follow it rather than
+  "Reproduce" section was supposed to do, so that I could follow it rather than
   guessing. This was the main thing I asked it for.
 - When I got stuck on a step, I pasted the error message back and asked what it meant and
   what to try next. That is how most of the eleven findings were found — the errors are
@@ -207,66 +192,70 @@ only been run on one person's machine.
   write the fixes for every problem at once. I had to ask it to go one problem at a time and
   wait for me after each step, otherwise I ended up with changes I could not explain.
 
+---
+
+## 4. Template for members 1, 2 and 3
+
+Each remaining member should replace this block with their own, describing work they actually did.
+If the work is small, say so and describe it accurately — the course uses these entries to *gauge*
+workload, so a short honest entry is fine and an invented one is not.
+
+```
+### Member [N] — [Name] ([Student ID])
+
 **Question I was working on:** [one sentence]
 
-**Agent(s) used:** [harness + model, e.g. "DeepSeek Harness, deepseek-v4-flash"]
+**Agent(s) used:** [harness + model, e.g. "ChatGPT, GPT-5"]
 
-**Trajectory:** [link or file path]
+**Trajectory:** [share link, or a file under docs/trajectories/]
 
 **What the agent did**
-
-- [e.g. wrote `src/data.py` to parse price strings and amenity lists]
+- [what it actually produced]
 
 **What I decided (not the agent)**
-
-- [e.g. chose the premium cut-off as the upper quartile, because an absolute HK$ threshold is not
-  comparable across districts]
-- [e.g. rejected the agent's suggestion to impute the 15.3% missing prices; we excluded them instead]
+- [the judgement calls]
 
 **How I verified the result**
+- [what you checked, and against what]
 
-- [e.g. recomputed the segment sizes in a separate cell and matched them against `outputs/tbl_segment_profiles.csv`]
-- [e.g. spot-checked 20 listings against the raw scrape for price/amenity parsing]
-
-**What went wrong and how we fixed it**
-
-- [e.g. the agent's first evaluation used random 5-fold CV and reported F1 0.814; I noticed unstable
-  fold scores, found the host-level leakage, and re-ran with `StratifiedGroupKFold` grouped on
-  `host_id` → F1 0.748. This became Table 4.3 in the report.]
+**What went wrong, and how we fixed it**
+- [the real problem]
+```
 
 ---
 
-## 3. Group-level record (already true for this repository)
+## 5. Group-level record
 
-These are the documented agent interactions behind the committed code. Members should extend this list
-with their own sessions.
+Only the interactions the individuals above can personally attest to. Members 1, 2 and 3 should add
+their own rows.
 
-| Date | Who | Agent | Prompt (abridged) | Output | Human decision |
+| Date | Who | Harness | What was asked for | Output | Decision made |
 |---|---|---|---|---|---|
-| [date] | Wong Ho Man | [agent] | [Prompt actually used] | [Output] | [Decision actually made] |
-| [date] | Tsang Hau Him | [agent] | [Prompt actually used] | [Output] | [Decision actually made] |
-| [date] | Tam Cheuk Ting | [agent] | [Prompt actually used] | [Output] | [Decision actually made] |
-| [date] | Chan Pak Hung | [agent] | [Prompt actually used] | [Output] | [Decision actually made] |
-| [date] | Ng Ming Hei | [agent] | [Prompt actually used] | [Output] | [Decision actually made] |
+| 2026-11-12 | Chan Pak Hung | DeepSeek Harness | "read all the pdf … tell me what the group project want me to do" | Requirement and rubric extraction from the course PDFs | Chose the topic and scope of the project |
+| 2026-11-12 | Chan Pak Hung | DeepSeek Harness | "help me to finish it one by one" | Full data pipeline and the three analyses | Defined premium as the upper quartile; chose k = 5 |
+| 2026-11-17 | Chan Pak Hung | DeepSeek Harness | "check the data of this new powerpoint with the actual model we create, not with the powerpoint we made before" | 22-point verification of a teammate's deck against `outputs/` | Required every number to be traced to the analysis |
+| 2026-11-18 | Chan Pak Hung | DeepSeek Harness | "dont make a new one … if you cannot edit … tell me instead" | In-place edits with a backup, no duplicate decks | Rejected file proliferation two days before presenting |
+| 2026-11-29 | Ng Ming Hei | GitHub Copilot | Follow the README from a fresh clone on Windows and report where it breaks | `docs/problem list new user.md` — eleven findings, each with a fix | Rejected regenerating the drifted outputs; treated the unpinned requirements as the cause |
 
 ---
 
-## 4. Short reflection on human–agent collaboration
+## 6. Short reflection on human–agent collaboration
 
-*(The Week-1 course slide lists this as a submission item; the Week-5 slide folds it into the report.
-Both are satisfied if the report's Section 7 is kept and this file is included.)*
+*(The Week-1 course slide lists this as a submission item; the Week-5 slide folds it into the
+report. Kept here as well; the report's Section 7 is the expanded version.)*
 
 **What the agent was genuinely good at.** Mechanical, verifiable work: parsing messy text into typed
-columns, gluing three files together, running four estimators with cross-validation, and regenerating
-figures consistently. It did this faster and more patiently than we would have.
+columns, gluing three files together, running four estimators with cross-validation, regenerating
+figures consistently, and producing the report and deck from the same saved outputs so they could
+not drift apart. It did this faster and more patiently than I would have.
 
-**Where it needed supervision.** Anything where the *criterion* of success was not in the data. The
-clearest case is validation: the agent produced a defensible-looking random 5-fold CV. It was wrong for
-this data because listings nest inside hosts, and no amount of prompting "make it correct" would have
-found that — it took a human asking "why do the fold scores vary so much?". The same applies to the
-premium definition and to k: the agent will happily pick a number; choosing a defensible one is a
-judgement about the question, not about the code.
+**Where it needed supervision.** Anywhere the *criterion* of success was not in the data. The
+clearest case is validation: the agent produced a defensible-looking random 5-fold CV, which is
+wrong for this data because listings nest inside hosts. No amount of prompting "make it correct"
+would have found that — it took me asking why the fold scores varied so much. The same is true of
+the premium definition and of k: the agent will happily pick a number; choosing a defensible one is
+a judgement about the question, not about the code.
 
-**What we would do differently.** Write the evaluation design *before* asking for any modelling code,
-and require the agent to report the fold-level distribution, not just the mean. Two of the bugs we
-found would have surfaced on day one under that rule.
+**What I would do differently.** Write the evaluation design *before* asking for any modelling code,
+and require the agent to report the fold-level distribution rather than just the mean. Two of the
+problems we hit would have surfaced on day one under that rule.

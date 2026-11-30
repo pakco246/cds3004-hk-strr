@@ -48,9 +48,10 @@ def main() -> None:
                 missing.append(folder + "/")
                 continue
             for pat in patterns:
-                for f in sorted(base.glob(pat)):
-                    arc = f"{folder}/{f.name}" if folder != "src" and folder != "tools" \
-                        else f"code/{f.parent.name}/{f.name}"
+                for f in sorted(base.rglob(pat)):        # recursive: docs/trajectories/ too
+                    rel = f.relative_to(base)
+                    arc = (f"code/{folder}/{rel}" if folder in ("src", "tools")
+                           else f"{folder}/{rel}")
                     z.write(f, arc)
     size = ZIP.stat().st_size / 1e6
     print(f"submission -> {ZIP.name}  ({size:.1f} MB)")
