@@ -5,9 +5,9 @@ the project on documented human–agent collaboration: *what the agent did → w
 how the result was verified*. GitHub commits and these trajectories are also used to gauge each
 student's workload inside the group.
 
-**Status:** members **4 (Chan Pak Hung)** and **5 (Ng Ming Hei)** are complete. Members 1, 2 and 3
-still have to add theirs — a single shared link for the group does not demonstrate individual
-contribution, and each entry must describe work that person actually did.
+**Status:** members **3 (Tam Cheuk Ting)**, **4 (Chan Pak Hung)** and **5 (Ng Ming Hei)** are
+complete. Members 1 and 2 still have to add theirs — a single shared link for the group does not
+demonstrate individual contribution, and each entry must describe work that person actually did.
 
 ---
 
@@ -17,7 +17,7 @@ contribution, and each entry must describe work that person actually did.
 |---|---|---|---|---|---|
 | 1 | Wong Ho Man (Leader) | 4298590 | *to be added* | *to be added* | *to be added* |
 | 2 | Tsang Hau Him | 4456439 | *to be added* | *to be added* | *to be added* |
-| 3 | Tam Cheuk Ting | 4455966 | *to be added* | *to be added* | *to be added* |
+| 3 | **Tam Cheuk Ting** | **4455966** | **Cursor · MiniMax-M3.1-Flash** | **`docs/trajectories/tam-cheuk-ting-independent-verification.md`** (30 Nov 2026) | Independent verification of three headline numbers, recomputed from `data/raw/` without reading `outputs/` — all three match |
 | 4 | **Chan Pak Hung** | **4166955** | **DeepSeek Harness · `deepseek-flash`** | **`docs/trajectories/chan-pak-hung-agent-session.md`** (session `session-5249fac8-7ba9-4f42-90bb-18bab4d0caf1`, 12–27 Nov 2026, 22 instructions, 363 tool calls) | Data pipeline, clustering / classification / rule mining, evaluation design, report and deck production, verification |
 | 5 | **Ng Ming Hei** | **4034009** | **GitHub Copilot** | **[Copilot share link](https://copilot.cloud.microsoft/chat/share/eyJzaGFyZUlkIjoiMTdkOTNmNzMtZGI2ZC00NDExLWJkNGEtZWI4YmM2YmE1YzZlIiwiY29udmVyc2F0aW9uSWQiOiI4YTkxMTRlYi1mYjhjLTQ0NGMtODViYS1hYjQzODVhMDQ4NjcifQ%3D%3D))** · `docs/problem list new user.md` | Reproducibility audit: cloned the repo on a different machine and followed the README from scratch; eleven findings |
 
@@ -99,7 +99,77 @@ reasoning traces and raw tool output are excluded.
 
 ---
 
-## 3. Member 5 — Ng Ming Hei (4034009)
+## 3. Member 3 — Tam Cheuk Ting (4455966)
+
+**Question I was working on:** are the report's headline numbers actually right? Every figure in the
+report comes out of the same pipeline, so if that pipeline has a silent bug, nobody inside the group
+would find it. I wanted to recompute three of them from the raw snapshot without looking at
+`outputs/` at all.
+
+**Agent(s) used:** Cursor (desktop), model `miniMax-M3.1-Flash`.
+
+**Trajectory:** [`docs/trajectories/tam-cheuk-ting-independent-verification.md`](trajectories/tam-cheuk-ting-independent-verification.md)
+— the method, the intermediate tables, the alternative definitions I tested, and the verdict.
+
+**What the agent did**
+
+- Cloned the repo fresh, fetched the Inside Airbnb HK snapshot with `python src/download_data.py`
+  (23.5 MB into `data/raw/`), and wrote a single throwaway script **outside** the repository that
+  reads only the raw listings CSV.
+- Recomputed the three quantities from scratch: the pro-host share, the usable-price count, and the
+  full K-Means segmentation (ten features, `random_state=42`, `StandardScaler`, k sweep by
+  silhouette, segments relabelled cheapest-first by median price).
+- Tested each headline number against alternative plausible definitions — `count >= 10` versus
+  `clip(lower=1) >= 10` versus `groupby("host_id").size() >= 10`; "price parsed" versus
+  "price parsed and > 0"; the priced base cross-checked against `calendar.csv.gz` — so that a match
+  could not be an artefact of one lucky parsing choice.
+- Ran a set of extra spot-checks beyond the three asked for: 1,533 hosts, 4.31 listings per host,
+  the 344-listing largest account, the price median/mean/p95/max, the HK$918 premium cut-off and
+  its 25.1% share, and the 43.6% never-reviewed figure.
+
+**What I decided (not the agent)**
+
+- To treat "usable nightly price" as strictly *parsed and positive*, even though the two sets turned
+  out to be identical here, so the number would not rest on an unstated assumption about zero
+  prices.
+- To check the segmentation against the **whole** five-segment table (n, share, medians, pro-host
+  share, superhost share), not just the cheapest segment. A single matching segment could be luck;
+  five matching segments is a reproduction.
+- To note the denominator explicitly for value 3: 33.1% is the share of the 5,603 *priced*
+  listings; against all 6,614 listings the same segment is 28.0%. The report's choice is the right
+  one, but it should be stated.
+- Not to fix the one discrepancy I found on my own initiative. "Top 1% of hosts hold 36.2%" is
+  correct for a top-15-hosts convention but 37.0% for top-16, so it is a rounding-boundary
+  artefact rather than an error — worth a footnote in the report, not a silent change.
+
+**How I verified the result**
+
+- Compared the recomputed segment table against the committed `outputs/tbl_segment_profiles.csv`
+  **after** computing, never before: n, share, median price, pro-host share and superhost share all
+  agree row for row.
+- Confirmed the silhouette reproduces: 0.3097 (k = 5 maximises; curve flat between k = 3 and 6), i.e.
+  the report's 0.310.
+- Cross-checked the priced base against a second file: all 6,614 ids appear in `calendar.csv.gz`, and
+  the intersection with "price parsed" is exactly 5,603 — so the base is not a side-effect of a join
+  that dropped rows.
+
+**What went wrong, and how we fixed it**
+
+- One number did not reproduce exactly, and I did not want to wave it through: the report's "top 1%
+  of hosts hold 36.2%" only holds if "1%" is rounded *down* to 15 of 1,533 hosts. Taking
+  `ceil(15.33) = 16` gives 37.0%. I traced it to the rounding boundary rather than to the data, and
+  reported it as a footnote item instead of quietly changing a number I was only supposed to verify.
+- The one genuine risk in this kind of check is verification bias: reading `outputs/` first and then
+  "confirming" it. I kept `outputs/` closed until the three numbers were computed, and checked the
+  segmentation table against the committed CSV only at the end.
+- The first pass at the segmentation could have gone wrong silently by using `host_id` group sizes
+  where the pipeline uses `calculated_host_listings_count`. Both give 4,164 for value 1, so the
+  check would have passed either way — but for the clustering matrix the two are not the same
+  column, so I used the column the report names.
+
+---
+
+## 4. Member 5 — Ng Ming Hei (4034009)
 
 **Question I was working on:** could a marker who has never seen this repo clone it
 and get the analysis running? I wanted to check this myself because everything so far has
@@ -194,7 +264,7 @@ only been run on one person's machine.
 
 ---
 
-## 4. Template for members 1, 2 and 3
+## 5. Template for members 1 and 2
 
 Each remaining member should replace this block with their own, describing work they actually did.
 If the work is small, say so and describe it accurately — the course uses these entries to *gauge*
@@ -224,9 +294,9 @@ workload, so a short honest entry is fine and an invented one is not.
 
 ---
 
-## 5. Group-level record
+## 6. Group-level record
 
-Only the interactions the individuals above can personally attest to. Members 1, 2 and 3 should add
+Only the interactions the individuals above can personally attest to. Members 1 and 2 should add
 their own rows.
 
 | Date | Who | Harness | What was asked for | Output | Decision made |
@@ -236,10 +306,11 @@ their own rows.
 | 2026-11-17 | Chan Pak Hung | DeepSeek Harness | "check the data of this new powerpoint with the actual model we create, not with the powerpoint we made before" | 22-point verification of a teammate's deck against `outputs/` | Required every number to be traced to the analysis |
 | 2026-11-18 | Chan Pak Hung | DeepSeek Harness | "dont make a new one … if you cannot edit … tell me instead" | In-place edits with a backup, no duplicate decks | Rejected file proliferation two days before presenting |
 | 2026-11-29 | Ng Ming Hei | GitHub Copilot | Follow the README from a fresh clone on Windows and report where it breaks | `docs/problem list new user.md` — eleven findings, each with a fix | Rejected regenerating the drifted outputs; treated the unpinned requirements as the cause |
+| 2026-11-30 | Tam Cheuk Ting | Cursor · MiniMax-M3.1-Flash | Recompute three headline numbers from `data/raw/` without reading `outputs/` | `docs/trajectories/tam-cheuk-ting-independent-verification.md` — all three match; segmentation reproduced segment for segment | Kept `outputs/` closed until the numbers were computed; reported one rounding-boundary footnote rather than changing it |
 
 ---
 
-## 6. Short reflection on human–agent collaboration
+## 7. Short reflection on human–agent collaboration
 
 *(The Week-1 course slide lists this as a submission item; the Week-5 slide folds it into the
 report. Kept here as well; the report's Section 7 is the expanded version.)*
