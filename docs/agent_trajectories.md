@@ -15,7 +15,7 @@ a single shared link for the group does not demonstrate individual contribution.
 
 | # | Member | Student ID | Harness / model | Trajectory | Contribution evidenced |
 |---|---|---|---|---|---|
-| 1 | **Wong Ho Man (Leader)** | **4298590** | **Cursor · `grok-4.7`** | **`docs/trajectories/homan-predict-tool.md`** (30 Nov 2026) · branch `homan-predict-script` | Deliverable prediction tool `src/predict.py`: scores a raw listing for the premium tier using the report's final model; rebuilt feature rows verified identical to the pipeline's on 1,017 real listings (0 mismatches) |
+| 1 | **Wong Ho Man (Leader)** | **4298590** | **Cursor · `grok-4.7`** | **`docs/trajectories/homan-predict-tool.md`** (30 Nov 2026) · [`group message (MD)`](trajectories/homan-group-message.md) · [`group message (PDF)`](trajectories/homan-group-message.pdf) · branch `homan-predict-script` | Deliverable prediction tool `src/predict.py`: scores a raw listing for the premium tier using the report's final model; rebuilt feature rows verified identical to the pipeline's on 1,017 real listings (0 mismatches) |
 | 2 | **Tsang Hau Him** | **4456439** | **Cursor · `grok-4.7`** | **`docs/trajectories/hauhim-feature-selection.md`** (30 Nov 2026) · branch `hauhim-feature-selection-2026-11-30` | Formal feature-selection stage for RQ3: mutual-information and random-forest RFE selectors, their overlap, and the same nested host-grouped CV re-run on the top-20 and top-10 subsets (Tables 4.6–4.7, Figure 10) |
 | 3 | **Tam Cheuk Ting** | **4455966** | **Cursor · MiniMax-M3.1-Flash** | **`docs/trajectories/tam-cheuk-ting-independent-verification.md`** (30 Nov 2026) · [`group message (MD)`](trajectories/tam-cheuk-ting-group-message.md) · [`group message (PDF)`](trajectories/tam-cheuk-ting-group-message.pdf) | Independent verification of three headline numbers, recomputed from `data/raw/` without reading `outputs/` — all three match |
 | 4 | **Chan Pak Hung** | **4166955** | **DeepSeek Harness · `deepseek-flash`** | **`docs/trajectories/chan-pak-hung-agent-session.md`** (session `session-5249fac8-7ba9-4f42-90bb-18bab4d0caf1`, 12–27 Nov 2026, 22 instructions, 363 tool calls) | Data pipeline, clustering / classification / rule mining, evaluation design, report and deck production, verification |
@@ -34,6 +34,11 @@ the report, the notebook, or any existing script.
 **Agent(s) used:** Cursor (desktop), model `grok-4.7`. Branch `homan-predict-script` off `main`.
 
 **Trajectory:** [`docs/trajectories/homan-predict-tool.md`](trajectories/homan-predict-tool.md)
+
+**Messages sent back to the group:** [`docs/trajectories/homan-group-message.md`](trajectories/homan-group-message.md)
+· [`PDF`](trajectories/homan-group-message.pdf) — the copy-paste handover message (the tool, the
+output, the missing-field decision and the verification), generated from one source by
+`src/build_group_message.py` so the Markdown and the PDF cannot drift apart.
 
 **What the agent did**
 
