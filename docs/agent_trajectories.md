@@ -5,9 +5,9 @@ the project on documented human–agent collaboration: *what the agent did → w
 how the result was verified*. GitHub commits and these trajectories are also used to gauge each
 student's workload inside the group.
 
-**Status:** members **3 (Tam Cheuk Ting)**, **4 (Chan Pak Hung)** and **5 (Ng Ming Hei)** are
-complete. Members 1 and 2 still have to add theirs — a single shared link for the group does not
-demonstrate individual contribution, and each entry must describe work that person actually did.
+**Status:** members **1 (Wong Ho Man)**, **2 (Tsang Hau Him)**, **3 (Tam Cheuk Ting)**, **4 (Chan Pak
+Hung)** and **5 (Ng Ming Hei)** are complete. Each entry describes work that person actually did —
+a single shared link for the group does not demonstrate individual contribution.
 
 ---
 
@@ -15,15 +15,93 @@ demonstrate individual contribution, and each entry must describe work that pers
 
 | # | Member | Student ID | Harness / model | Trajectory | Contribution evidenced |
 |---|---|---|---|---|---|
-| 1 | Wong Ho Man (Leader) | 4298590 | *to be added* | *to be added* | *to be added* |
-| 2 | Tsang Hau Him | 4456439 | *to be added* | *to be added* | *to be added* |
+| 1 | **Wong Ho Man (Leader)** | **4298590** | **Cursor · `grok-4.7`** | **`docs/trajectories/homan-predict-tool.md`** (30 Nov 2026) · branch `homan-predict-script` | Deliverable prediction tool `src/predict.py`: scores a raw listing for the premium tier using the report's final model; rebuilt feature rows verified identical to the pipeline's on 1,017 real listings (0 mismatches) |
+| 2 | **Tsang Hau Him** | **4456439** | **Cursor · `grok-4.7`** | **`docs/trajectories/hauhim-feature-selection.md`** (30 Nov 2026) · branch `hauhim-feature-selection-2026-11-30` | Formal feature-selection stage for RQ3: mutual-information and random-forest RFE selectors, their overlap, and the same nested host-grouped CV re-run on the top-20 and top-10 subsets (Tables 4.6–4.7, Figure 10) |
 | 3 | **Tam Cheuk Ting** | **4455966** | **Cursor · MiniMax-M3.1-Flash** | **`docs/trajectories/tam-cheuk-ting-independent-verification.md`** (30 Nov 2026) · [`group message (MD)`](trajectories/tam-cheuk-ting-group-message.md) · [`group message (PDF)`](trajectories/tam-cheuk-ting-group-message.pdf) | Independent verification of three headline numbers, recomputed from `data/raw/` without reading `outputs/` — all three match |
 | 4 | **Chan Pak Hung** | **4166955** | **DeepSeek Harness · `deepseek-flash`** | **`docs/trajectories/chan-pak-hung-agent-session.md`** (session `session-5249fac8-7ba9-4f42-90bb-18bab4d0caf1`, 12–27 Nov 2026, 22 instructions, 363 tool calls) | Data pipeline, clustering / classification / rule mining, evaluation design, report and deck production, verification |
 | 5 | **Ng Ming Hei** | **4034009** | **GitHub Copilot** | **[Copilot share link](https://copilot.cloud.microsoft/chat/share/eyJzaGFyZUlkIjoiMTdkOTNmNzMtZGI2ZC00NDExLWJkNGEtZWI4YmM2YmE1YzZlIiwiY29udmVyc2F0aW9uSWQiOiI4YTkxMTRlYi1mYjhjLTQ0NGMtODViYS1hYjQzODVhMDQ4NjcifQ%3D%3D))** · `docs/problem list new user.md` | Reproducibility audit: cloned the repo on a different machine and followed the README from scratch; eleven findings |
 
 ---
 
-## 2. Member 4 — Chan Pak Hung (4166955)
+## 2. Member 1 — Wong Ho Man (4298590)
+
+**Question I was working on:** the rubric has a line for a **deliverable model**, and the report only
+published six rows of prediction output in an appendix. That is a table, not a tool — nobody outside the
+group could take the model and use it. I wanted to turn the analysis's final classifier into something
+that takes one real listing and returns the probability that it is a premium listing, without touching
+the report, the notebook, or any existing script.
+
+**Agent(s) used:** Cursor (desktop), model `grok-4.7`. Branch `homan-predict-script` off `main`.
+
+**Trajectory:** [`docs/trajectories/homan-predict-tool.md`](trajectories/homan-predict-tool.md)
+
+**What the agent did**
+
+- Read `src/data.py`, `src/classification.py` and `src/config.py`, and identified the final model as the
+  **Gradient boosting** row (highest grouped nested-CV F1 = 0.7476), fitted on a host-disjoint 80/20
+  `GroupShuffleSplit` with `GridSearchCV(cv=GroupKFold(3), scoring="f1")` selecting
+  `learning_rate=0.1`, `max_leaf_nodes=15`.
+- Wrote `src/predict.py` — one new file, no existing file modified. It re-derives the hyper-parameters
+  by re-running the same grid search rather than hard-coding them, rebuilds a single listing's feature row
+  through the same `_amenity_frame` / `_parse_bathrooms` / median-fill rules as `src/data.py`, exposes
+  `predict_premium(listing) -> float` and `predict_with_report(listing) -> dict`, and has a main block
+  that scores three real listings from `data/raw` and exits 0.
+- Wrote a throwaway comparison script that rebuilds the feature row for 1,017 random real listings and
+  checks all 48 columns against the row `src/data.py::modelling_matrix` produces for the same listing.
+
+**What I decided (not the agent)**
+
+- **Which fields are required.** The agent's first draft required eleven fields, including `name` and
+  `description`. I reduced it to seven that are always present and always meaningful
+  (`room_type`, `accommodates`, `district`, `amenities`, `host_listings`, `availability_365`,
+  `number_of_reviews`). Requiring the copy is wrong for the use case — a host asking "would my listing be
+  premium?" has not written the description yet, and `data.py` itself treats a missing name as length 0.
+- **How missing fields are handled — the decision the brief asked me to make.** Two different situations,
+  two different answers. A *required* field the caller omitted makes the call **raise**
+  `MissingFieldError`, naming every missing field at once, because a tool that silently invents a district
+  is worse than one that refuses to answer. An *optional* field falls back to one explicitly documented
+  value, and every fallback that fires is **reported back** in `predict_with_report()["notes"]` — nothing
+  is imputed invisibly. A field the *dataset itself* leaves blank (the review scores, missing for the
+  43.6% of listings with no reviews) takes the median, because `src/data.py` already does that and the
+  missingness is itself a signal: `has_review_scores = 0` plus the "never reviewed" treatment is what the
+  model learned from, and the report's own rule-mining says "never reviewed" predicts the budget tier.
+- **To refuse the price-derived columns rather than drop them.** `price`, `price_log`,
+  `price_per_person`, `price_quote_*`, `estimated_revenue_l365d` and `premium` raise an error. Silently
+  dropping them would let a caller believe the price had been used, which turns a leak into an invisible
+  bug. `modelling_matrix` excludes the same columns; the refusal makes that guard visible at the API
+  boundary.
+- **Which three listings to demo.** The agent first picked the cheapest and dearest rows (HK$0.73 and
+  HK$150,100). Both are outliers and made the tool look like it had memorised extremes. I asked for the
+  10th percentile, the row nearest the cut-off, and the 90th percentile.
+
+**How I verified the result**
+
+- The rebuilt feature row equals the pipeline's row: **1,017 real listings checked, 0 cell mismatches**
+  across all 48 columns. A prediction tool whose row differs from the training row would be worthless
+  however good its accuracy looked.
+- End-to-end on real listings — P10 HK$172.35 → P = 0.002 Standard; cut-off row HK$918.00 → P = 0.615
+  Premium; P90 HK$1,600 → P = 0.968 Premium — all three correct, exit code 0.
+- The error paths exercised deliberately: a listing missing five required fields raises naming all five;
+  passing `price` raises the leakage error.
+- `git diff main --stat` is empty and `git status` shows only `src/predict.py` as new.
+
+**What went wrong, and how we fixed it**
+
+- **NaN was not treated as missing.** The first draft checked `raw.get(key) is None`, but the raw CSV
+  stores blanks as **NaN** — so a listing with no review score was read as *having* one. The comparison
+  script caught it as 123 mismatching `has_review_scores` cells out of 240 rows.
+- **`0` was swallowed by `or`.** `availability_365 = _as_float(...) or 365.0` rewrote a legitimate `0` —
+  a host who blocks every night of the year — to 365, the opposite of the truth. The prediction still
+  looked reasonable, which is exactly why reading the code would not have found it; the comparison script
+  did.
+- **Optional fields raised `KeyError` instead of falling back**, so a minimal listing crashed the tool.
+- **`bathrooms` came back NaN** where `bathrooms_text` was NaN. The raw file's `bathrooms` column is
+  100% empty — only the text column carries information — which is why `data.py` parses the text and
+  median-fills the remainder.
+
+---
+
+## 3. Member 4 — Chan Pak Hung (4166955)
 
 **Question I was working on.** How do we turn one public Inside Airbnb snapshot into a defensible
 data-mining study of Hong Kong's short-term rental market — and how do I know the numbers are right?
@@ -99,7 +177,7 @@ reasoning traces and raw tool output are excluded.
 
 ---
 
-## 3. Member 3 — Tam Cheuk Ting (4455966)
+## 4. Member 3 — Tam Cheuk Ting (4455966)
 
 **Question I was working on:** are the report's headline numbers actually right? Every figure in the
 report comes out of the same pipeline, so if that pipeline has a silent bug, nobody inside the group
@@ -172,7 +250,7 @@ would find it. I wanted to recompute three of them from the raw snapshot without
 
 ---
 
-## 4. Member 5 — Ng Ming Hei (4034009)
+## 5. Member 5 — Ng Ming Hei (4034009)
 
 **Question I was working on:** could a marker who has never seen this repo clone it
 and get the analysis running? I wanted to check this myself because everything so far has
@@ -267,7 +345,92 @@ only been run on one person's machine.
 
 ---
 
-## 5. Template for members 1 and 2
+## 6. Member 2 — Tsang Hau Him (4456439)
+
+**Question I was working on.** Our report had only *post-hoc* permutation importance: the model was
+built on all 48 raw features and we then asked which of them mattered. That is an explanation, not a
+selection step, and the mark-up rubric lists feature selection as its own item. I wanted the project
+to have a formal selection stage — and, more importantly, I wanted to know what reducing the feature
+set actually costs, because "fewer features is better" is not automatically true.
+
+**Agent(s) used.** Cursor (IDE), model `grok-4.7`. Session dated 30 November 2026.
+
+**Trajectory.** [`docs/trajectories/hauhim-feature-selection.md`](trajectories/hauhim-feature-selection.md)
+— the chronological log of the instructions I gave and the work the agent produced, plus the
+artefacts in `src/feature_selection.py`, `outputs/tbl_feature_selection*.csv`,
+`outputs/metrics_feature_selection.json` and `figures/fig16_feature_selection.png`.
+
+**What the agent did**
+
+- Read `README.md`, `src/classification.py` and `src/data.py` to work out how the model and the
+  host-grouped nested cross-validation were built before touching anything.
+- Ran two selectors on the premium target from `src.data.modelling_matrix`: mutual information
+  (`mutual_info_classif`) and recursive feature elimination with a random forest (`RFE`, one feature
+  eliminated per step), and compared their top-20 and top-10 lists.
+- Re-ran the *existing* nested, host-grouped cross-validation — same seed (42), same
+  `StratifiedGroupKFold(5)` on `host_id`, same inner `GroupKFold(3)`, same hyper-parameter grid —
+  on the mutual-information top-20 and top-10 subsets, and compared against the full feature set.
+- Added a leakage-free variant in which the mutual-information ranking is recomputed inside each
+  outer training fold, so the selector never sees the rows it must later predict.
+- Wrote the analysis into `src/feature_selection.py` (wired into `src/run_all.py`), added
+  Section 3.3 and Section 4.5 with Tables 4.6–4.7 and Figure 10 to the report, added the
+  corresponding slide to the deck, and rebuilt the report, the deck and the executed notebook.
+
+**What I decided (not the agent)**
+
+- **That the top-20 result is the finding, and the top-10 result is the warning.** The agent produced
+  both numbers; the judgement that 20 features is "free" while 10 features is "a real cost" is mine.
+- **Which class suffers.** I asked the question explicitly and did not let the agent soften it: at
+  k = 10 the premium class loses 4.3 precision points while the standard class barely moves, so
+  the errors are pushed in the expensive direction. That asymmetry is more useful than the headline
+  F1 drop, and it is the sentence I put in the report.
+- **To require the leakage-free variant.** The published top-k lists are fitted on the whole
+  matrix, so a cross-validation on those subsets is optimistic. I asked for the ranking to be
+  recomputed inside each training fold and for both versions to be reported; the gap (1.8 F1 points
+  at k = 20) is now in the report rather than hidden.
+- **To leave the final k open in the analysis and argue it in the report instead.** The agent was
+  told not to pick k; I decided to present both and let the report carry the argument, because the
+  choice of k is a judgement about what the model is for.
+- **Not to touch `src/data.py`, the target definition or the hyper-parameter grids.** The full-feature
+  re-run reproducing Table 4.3 exactly (accuracy 0.881, F1 0.748, ROC-AUC 0.925) is what proves the
+  protocol was unchanged, so I insisted on that check.
+
+**How I verified the result**
+
+- Confirmed the full-feature re-run reproduced the report's existing numbers to four decimals
+  (0.8810 / 0.7476 / 0.9251 against the published 0.881 / 0.748 / 0.925) — the check that the
+  seed, the folds and the grid really are unchanged.
+- Ran `src/feature_selection.py` twice end to end and diffed the outputs: identical, every time.
+- Read the metrics JSON back and recomputed the deltas by hand, rather than trusting the printed
+  summary: top-20 −0.0005 F1, top-10 −0.0257 F1; premium precision −0.0434, standard precision
+  −0.0048.
+- Rendered the rebuilt report to images and checked the new section's tables and figure visually,
+  because a table that overflows the page is a table a marker cannot read.
+- Checked the rebuilt notebook was really executed (27 cells, 62 outputs) rather than assuming it,
+  after an earlier version of the script failed on a JSON key and I had to fix it.
+
+**What went wrong, and how we fixed it**
+
+- **The report builder silently lost the new section at first.** The first attempt at the report
+  edit produced a PDF whose text did not contain the new numbers, because the builder reads
+  `outputs/metrics_*.json` and the file had not been written yet. I only caught it by extracting
+  the text from the PDF and grepping for the new figures — not by looking at the file, which
+  reported success. Checking the artefact rather than the exit code is what exposed it.
+- **A JSON key mismatch broke the notebook twice.** The overlap dictionary was keyed by integer `k`
+  in one place and by string `"20"` in another; the notebook died with `KeyError: '20'`. Fixed by
+  making the keys strings consistently.
+- **The pipeline regenerated seven output files that I did not want to commit.** Running the
+  notebook re-ran `classification.py` and `rules.py`, which produced small numerical differences
+  from the committed versions — the known library-version drift Ng Ming Hei documented. I reverted
+  those seven files and kept only the new artefacts, because re-committing other members' outputs
+  would destroy the evidence for the drift they reported.
+- **I nearly pushed over an existing branch.** The remote already had a `hauhim-feature-selection`
+  branch from 29 November with a hand-in PDF on it. Rather than force-push over someone's work, I
+  pushed to `hauhim-feature-selection-2026-11-30` from `main` and left the older branch untouched.
+
+---
+
+## 7. Template for remaining members
 
 Each remaining member should replace this block with their own, describing work they actually did.
 If the work is small, say so and describe it accurately — the course uses these entries to *gauge*
@@ -297,10 +460,9 @@ workload, so a short honest entry is fine and an invented one is not.
 
 ---
 
-## 6. Group-level record
+## 8. Group-level record
 
-Only the interactions the individuals above can personally attest to. Members 1 and 2 should add
-their own rows.
+Only the interactions the individuals above can personally attest to.
 
 | Date | Who | Harness | What was asked for | Output | Decision made |
 |---|---|---|---|---|---|
@@ -310,10 +472,12 @@ their own rows.
 | 2026-11-18 | Chan Pak Hung | DeepSeek Harness | "dont make a new one … if you cannot edit … tell me instead" | In-place edits with a backup, no duplicate decks | Rejected file proliferation two days before presenting |
 | 2026-11-29 | Ng Ming Hei | GitHub Copilot | Follow the README from a fresh clone on Windows and report where it breaks | `docs/problem list new user.md` — eleven findings, each with a fix | Rejected regenerating the drifted outputs; treated the unpinned requirements as the cause |
 | 2026-11-30 | Tam Cheuk Ting | Cursor · MiniMax-M3.1-Flash | Recompute three headline numbers from `data/raw/` without reading `outputs/` | `docs/trajectories/tam-cheuk-ting-independent-verification.md` — all three match; segmentation reproduced segment for segment | Kept `outputs/` closed until the numbers were computed; reported one rounding-boundary footnote rather than changing it |
+| 2026-11-30 | Wong Ho Man | Cursor · `grok-4.7` | Write `src/predict.py`: score a raw listing for the premium tier with the report's final model, and say what to do about a missing field rather than imputing silently | `src/predict.py` + `docs/trajectories/homan-predict-tool.md` — three real listings scored, exit 0; rebuilt feature rows identical to the pipeline's on 1,017 listings | Required fields raise; optional fields fall back with a visible note; price-derived columns refused, not silently dropped |
+| 2026-11-30 | Tsang Hau Him | Cursor · `grok-4.7` | "Our report has no formal feature-selection step: we only have post-hoc permutation importance … Do not choose the final k for me. Explain the trade-off and stop there." | `src/feature_selection.py` + `docs/trajectories/hauhim-feature-selection.md` — MI and RFE top-20 lists, their overlap, and the same nested host-grouped CV on the top-20 and top-10 subsets | Kept k undecided in the analysis and argued it in the report; required a leakage-free fold-local re-run alongside the fixed-subset version; left the existing remote branch untouched rather than force-pushing over it |
 
 ---
 
-## 7. Short reflection on human–agent collaboration
+## 9. Short reflection on human–agent collaboration
 
 *(The Week-1 course slide lists this as a submission item; the Week-5 slide folds it into the
 report. Kept here as well; the report's Section 7 is the expanded version.)*
