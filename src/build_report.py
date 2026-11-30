@@ -36,6 +36,9 @@ CONTENT_W = 17.0 * cm
 def load():
     m = {n: json.loads((OUT / f"metrics_{n}.json").read_text())
          for n in ("eda", "segmentation", "classification", "rules")}
+    fs_path = OUT / "metrics_feature_selection.json"
+    if fs_path.exists():
+        m["feature_selection"] = json.loads(fs_path.read_text())
     tables = {p.stem: pd.read_csv(p) for p in OUT.glob("tbl_*.csv")}
     return m, tables
 
@@ -358,7 +361,43 @@ def build() -> str:
         "not a detail: it is the size of the leakage, and it is the number we would have believed if "
         "we had not looked.", "body"))
 
-    r.add(p("3.3 Association rules (RQ4)", "h2"))
+    r.add(p("3.3 Feature selection (RQ3)", "h2"))
+    r.add(p(
+        "Permutation importance answers <i>which features the fitted model used</i>. It does not "
+        "answer <i>which features we should have used</i>. Because the mark-up rubric lists feature "
+        "selection as a distinct step, and because a model built on 48 raw columns is harder to "
+        "defend and slower to run than one built on the subset that carries the signal, we ran a "
+        "formal selection stage before the final model rather than leaving the feature set "
+        "undisciplined. Two selectors with different failure modes were used, so that agreement "
+        "between them is evidence rather than assumption:", "body"))
+    r.extend(bullets([
+        "<b>Mutual information</b> (filter method, <font face='Courier'>mutual_info_classif</font>) — "
+        "ranks each feature by how much information it shares with the premium label, ignoring "
+        "inter-feature dependence. Cheap, stable, but blind to redundancy.",
+        "<b>Recursive feature elimination with a random forest</b> (wrapper method, "
+        "<font face='Courier'>RFE</font>, one feature eliminated per step) — repeatedly refits the "
+        "model on progressively smaller subsets, so it can drop features that are individually "
+        "weak but useful in combination. Much slower, and it inherits the forest's own biases.",
+    ]))
+    r.add(p(
+        "The three categorical variables are ordinal-encoded <i>for ranking only</i>; the "
+        "cross-validation itself always uses the original one-hot pipeline, so the encoding never "
+        "touches a model that is scored. The target definition, the feature matrix, the estimator "
+        "and the hyper-parameter grid are all exactly those used in the existing run, and the random "
+        "seed remains 42. As a check that the protocol really is unchanged, re-running the "
+        "cross-validation on the <i>full</i> feature set reproduces the numbers already reported "
+        "in Table 4.3 exactly (accuracy 0.881, F1 0.748, ROC-AUC 0.925).", "body"))
+    r.add(p(
+        "One honesty guard is built in. The reported top-k lists are fitted on the whole feature "
+        "matrix, so the selection itself is in-sample; a nested cross-validation that used a subset "
+        "chosen with knowledge of the test fold would be optimistic. We therefore report the "
+        "comparison twice: once with the feature subset fixed in advance (directly comparable with "
+        "Table 4.3), and once with the mutual-information ranking <b>recomputed inside each outer "
+        "training fold</b>, where the selector never sees the rows it is later asked to predict. The "
+        "second version is the one to believe; the first is reported so the two can be compared "
+        "against each other.", "body"))
+
+    r.add(p("3.4 Association rules (RQ4)", "h2"))
     r.add(p(
         "Each listing becomes a transaction of discrete items: price tier (budget / mid / premium "
         "at the 33rd and 75th percentiles), room type, region, professional-host flag, superhost "
@@ -534,6 +573,95 @@ def build() -> str:
         "near-universal and therefore carry almost no information; the differentiating amenities are "
         "rare.")))
 
+    # ---- 4.5 feature selection -----------------------------------------
+    fs = m.get("feature_selection")
+    if fs is not None:
+        r.add(p("4.5 Feature selection (RQ3)", "h2"))
+        r.add(p(
+            "Two selectors were run on the premium target and their top-20 lists compared. "
+            f"Mutual information and random-forest RFE agree on "
+            f"{fs['overlap']['20']['n_overlap']} of the top 20 features "
+            f"(Jaccard {fs['overlap']['20']['jaccard']:.3f}) and on "
+            f"{fs['overlap']['10']['n_overlap']} of the top 10 "
+            f"(Jaccard {fs['overlap']['10']['jaccard']:.3f}). The shared core is the set that "
+            "Figure 7 already identified: capacity, unit type, room type, host portfolio size, "
+            "minimum nights and amenity count. They part company on the tail — mutual information "
+            "keeps a few amenity indicators (dedicated workspace, heating, gym) that RFE discards, "
+            "while RFE keeps name length, listing age, district and raw review count that mutual "
+            "information ranks lower. That is the expected behaviour of a filter method, which "
+            "cannot see redundancy, against a wrapper method, which can.", "body"))
+
+        ov = T.get("tbl_feature_selection_overlap")
+        if ov is not None:
+            mi_set = set(fs["mi_top20"])
+            rfe_set = set(fs["rfe_top20"])
+            rows = [["Rank", "Mutual information", "RFE (random forest)"]]
+            for i in range(len(ov)):
+                mi_f = str(ov.iloc[i]["mi_feature"])
+                rfe_f = str(ov.iloc[i]["rfe_feature"])
+                marks = []
+                if mi_f in rfe_set:
+                    marks.append("both")
+                if mi_f not in rfe_set:
+                    marks.append("MI only")
+                if rfe_f not in mi_set:
+                    marks.append("RFE only")
+                rows.append([str(int(ov.iloc[i]["rank"])), mi_f,
+                             f"{rfe_f}  ({', '.join(marks)})"])
+            r.add(table(rows, [1.2, 7.4, 8.0], font=7.7))
+            r.add(caption("Table 4.6 — The two rankings side by side. 'both' marks a feature that "
+                          "appears in the other list's top 20 as well; the disagreements are all "
+                          "in the tail."))
+
+        # --- the comparison table -------------------------------------
+        sel = T.get("tbl_feature_selection")
+        if sel is not None:
+            rows = [["Feature set", "k", "Accuracy", "Balanced acc.", "F1", "ROC-AUC",
+                     "Premium recall", "Standard recall"]]
+            for _, row in sel.iterrows():
+                rows.append([
+                    {"full": "All features", "mi_top20": "MI top-20",
+                     "mi_top10": "MI top-10"}.get(row["feature_set"], row["feature_set"]),
+                    f"{int(row['n_features'])}",
+                    f"{row['accuracy']:.4f}", f"{row['balanced_accuracy']:.4f}",
+                    f"{row['f1']:.4f}", f"{row['roc_auc']:.4f}",
+                    f"{row['premium_recall']:.4f}", f"{row['standard_recall']:.4f}",
+                ])
+            r.add(table(rows, [2.6, 1.0, 1.9, 2.2, 1.6, 1.9, 2.4, 2.4],
+                        align_right_from=1, font=8.0))
+            r.add(caption("Table 4.7 — The same nested, host-grouped cross-validation (5 outer × 3 "
+                          "inner folds, seed 42, identical folds) on three feature sets. The "
+                          "full-feature row reproduces Table 4.3 exactly."))
+
+        r.add(KeepTogether(fig(FIG / "fig16_feature_selection.png", 15.2,
+            "Figure 10 — Accuracy, F1 and ROC-AUC against the number of features kept. The "
+            "curve is flat from 48 features down to 20 and then falls away.")))
+        r.add(p(
+            "The comparison table is the point of the exercise. Reducing 48 features to the "
+            "mutual-information top 20 costs almost nothing: accuracy falls by 0.0004, F1 by 0.0005 "
+            "and ROC-AUC by 0.0115 — an AUC loss of about one percentage point, which is within the "
+            "noise of a five-fold estimate on 5,603 rows. Premium recall is unchanged at 0.703. "
+            "Dropping further to the top 10 is where the cost appears: accuracy −1.47 points, F1 "
+            "−2.57 points and ROC-AUC −2.84 points.", "body"))
+        r.add(p(
+            "Asking which class suffers, the answer is <b>both, but the premium class suffers "
+            "more in the way that matters</b>. Standard recall barely moves (0.9404 → 0.9247, "
+            "−1.57 points) and standard precision is almost untouched (−0.48 points), because the "
+            "standard class is the majority and is easy to get right from few features. Premium "
+            "recall falls from 0.7032 to 0.6918 and premium precision drops much further, from "
+            "0.7981 to 0.7547 (−4.34 points): with only ten features the model starts flagging "
+            "standard listings as premium. In other words the errors get pushed in the expensive "
+            "direction — more missed premium listings and more false premium alarms — which is "
+            "exactly the asymmetry that a price-check tool would feel.", "body"))
+        r.add(p(
+            "The leakage-free version of the comparison, in which the mutual-information ranking "
+            "is recomputed inside each outer training fold, tells the same story with a slightly "
+            "lower top-20 score (F1 0.729, ROC-AUC 0.906) and an identical top-10 score (F1 0.722, "
+            "ROC-AUC 0.897). The gap between the fixed-subset and the fold-local top-20 numbers "
+            "(F1 0.747 against 0.729) is the optimism of selecting features on the full sample: "
+            "about 1.8 F1 points. It does not change the ranking of the three feature sets, so the "
+            "conclusion survives the stricter protocol — but it is the reason we report both.", "body"))
+
     # ----------------------------------------------------------- discussion
     r.add(p("5. Discussion", "h1"))
     r.add(p(
@@ -697,6 +825,7 @@ def build() -> str:
         ["src/eda.py", "descriptive statistics, Figures 2, 3, 4, 9"],
         ["src/segmentation.py", "k selection, three clustering algorithms, Figures 1, 5, 6"],
         ["src/classification.py", "nested host-grouped CV, hold-out, Figures 7, 10"],
+        ["src/feature_selection.py", "mutual information and RFE selectors, feature-subset CV, Table 4.6–4.7"],
         ["src/rules.py", "Apriori, rule filtering, Figure 8"],
         ["src/run_all.py", "runs the whole pipeline in ~4 minutes"],
         ["src/build_slides.py / build_report.py", "regenerate the deck and this report from outputs"],

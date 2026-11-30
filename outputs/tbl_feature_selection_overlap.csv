@@ -1,0 +1,21 @@
+rank,mi_feature,rfe_feature,shared
+1,host_listings,availability_365,False
+2,accommodates,host_listings,False
+3,property_type_g,property_type_g,True
+4,bedrooms,accommodates,False
+5,room_type,amenity_count,False
+6,minimum_nights,desc_len,False
+7,amenity_count,minimum_nights,False
+8,beds,room_type,False
+9,n_amenity_buckets,open_rate_365,False
+10,availability_365,bedrooms,False
+11,open_rate_365,n_amenity_buckets,False
+12,review_scores_rating,days_since_last_review,False
+13,review_scores_cleanliness,name_len,False
+14,am_Dedicated workspace,listing_age_days,False
+15,am_Heating,district,False
+16,days_since_last_review,beds,False
+17,desc_len,review_scores_cleanliness,False
+18,am_Gym,reviews_per_month_calc,False
+19,has_review_scores,number_of_reviews,False
+20,reviews_per_month_calc,review_scores_rating,False

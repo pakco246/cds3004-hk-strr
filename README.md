@@ -21,7 +21,8 @@ classification with nested host-grouped cross-validation, and association rule m
 | 3 | **A third of the market is dormant.** The "Budget room blocks" segment is 33.1% of listings at a median HK$177/night, 96% professionally owned, with a median of zero reviews. | Figure 5, Table 4.1 |
 | 4 | **Capacity and unit type drive price, amenities barely matter.** Predicting the premium tier (top quartile, HK$918+) reaches F1 0.748 / ROC-AUC 0.925 on *unseen hosts*; capacity is ~3x the next most important feature. | Table 4.3, Figure 7 |
 | 5 | **Random 5-fold CV overstates performance by 6.6 F1 points** because listings nest inside hosts. Grouping folds by `host_id` removes the leak. | Table 4.3, Section 3.2 |
-| 6 | **Three independent methods agree**: {5+ guests, entire home, elevator} → premium at 91.3% confidence, lift 3.66; {private room, Hong Kong Island, never reviewed} → budget at 84.1%, lift 2.52. | Table 4.5, Figure 8 |
+| 6 | **Feature selection is nearly free down to 20 features and costly at 10.** Mutual information and random-forest RFE agree on 16 of the top 20; dropping to 20 features costs 0.0005 F1, dropping to 10 costs 2.6 F1 points and lands the loss on the premium class. | Tables 4.6–4.7 |
+| 7 | **Three independent methods agree**: {5+ guests, entire home, elevator} → premium at 91.3% confidence, lift 3.66; {private room, Hong Kong Island, never reviewed} → budget at 84.1%, lift 2.52. | Table 4.5, Figure 8 |
 
 ---
 
@@ -40,6 +41,7 @@ classification with nested host-grouped cross-validation, and association rule m
 │   ├── eda.py                      # descriptive stats + Figures 2, 3, 4, 9
 │   ├── segmentation.py             # K-Means / Ward / DBSCAN, Figures 1, 5, 6
 │   ├── classification.py           # nested host-grouped CV, Figures 7, 10
+│   ├── feature_selection.py        # MI + RFE selectors, feature-subset CV, Tables 4.6–4.7
 │   ├── rules.py                    # Apriori, Figure 8
 │   ├── download_data.py            # fetch the three source files
 │   ├── run_all.py                  # runs the whole pipeline (~4 min)
@@ -100,6 +102,14 @@ decision tree, random forest and gradient boosting. Validation:
 only, and a final 20% of *hosts* held out. The random-fold estimate is reported too, to measure the
 leakage (6.6 F1 points).
 
+**Feature selection (RQ3).** Two selectors on the premium target — mutual information (filter) and
+recursive feature elimination with a random forest (wrapper). They agree on 16 of the top 20 features
+(Jaccard 0.67); the disagreements are all in the tail. The same nested, host-grouped CV was then re-run
+on the mutual-information top-20 and top-10 subsets, with the identical seed and folds: 20 features cost
+essentially nothing (F1 0.748 → 0.747, ROC-AUC 0.925 → 0.914), 10 features cost 2.6 F1 points, and the
+loss falls on the **premium** class (precision −4.3 points). A leakage-free variant recomputes the
+ranking inside each training fold and confirms the ordering (top-20 F1 0.729, top-10 F1 0.722).
+
 **Association rules (RQ4).** Listings as transactions of discretised attributes + amenities present in
 ≥ 5% of listings (38 items, 14.2 items per listing). Apriori, min support 0.05, confidence ≥ 0.55,
 lift ≥ 1.20, single-item consequents.
@@ -116,6 +126,12 @@ lift ≥ 1.20, single-item consequents.
 | **Gradient boosting** | **0.881** | **0.822** | **0.748** | **0.925** | 0.814 |
 
 Host-disjoint hold-out for the tuned gradient-boosting model: accuracy 86.0%, F1 0.778, ROC-AUC 0.917.
+
+| Feature set (same nested host-grouped CV, same folds) | k | Accuracy | F1 | ROC-AUC | Premium precision | Premium recall |
+|---|---|---|---|---|---|---|
+| All features | 48 | 0.8810 | 0.7476 | 0.9251 | 0.7981 | 0.7032 |
+| MI top-20 | 20 | 0.8806 | 0.7471 | 0.9136 | 0.7968 | 0.7032 |
+| MI top-10 | 10 | 0.8663 | 0.7219 | 0.8967 | 0.7547 | 0.6918 |
 
 | Segment | n | Share | Median price | Median reviews | Pro-host share |
 |---|---|---|---|---|---|

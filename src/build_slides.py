@@ -42,9 +42,13 @@ DEFAULT_MEMBERS = [
 
 
 def load_metrics() -> tuple[dict, dict, dict, dict]:
-    return tuple(json.loads((OUT / f).read_text()) for f in (
+    out = tuple(json.loads((OUT / f).read_text()) for f in (
         "metrics_eda.json", "metrics_segmentation.json",
         "metrics_classification.json", "metrics_rules.json"))
+    fs_path = OUT / "metrics_feature_selection.json"
+    if fs_path.exists():
+        out = out + (json.loads(fs_path.read_text()),)
+    return out
 
 
 class Deck:
@@ -172,7 +176,9 @@ def kpi_strip(deck, slide, items, y, h=Inches(1.1)):
 
 
 def build(members: list[str] | None = None) -> str:
-    eda, seg, clf, rls = load_metrics()
+    _m = load_metrics()
+    eda, seg, clf, rls = _m[:4]
+    fs = _m[4] if len(_m) > 4 else None
     best = next(m for m in clf["nested_cv"] if m["model"] == clf["best_model"])
     ho = clf["holdout"]
     host = eda["host"]
@@ -456,6 +462,62 @@ def build(members: list[str] | None = None) -> str:
     d.footer(s)
     d.notes(s, "1 min. Tie back: the EDA suggested the same thing descriptively, and permutation "
                "importance on held-out data confirms it. Agreement between methods is the evidence.")
+
+    # ------------------------------------------------- 11b feature selection
+    if fs is not None:
+        s = d.content_slide("Feature selection: what we keep, and what it costs",
+                            "RQ3 · feature selection")
+        d._image(s, "fig16_feature_selection.png", M, Inches(1.45), Inches(7.4), Inches(2.9))
+        d._bullets(s, [
+            "Two selectors: mutual information (filter) and recursive feature elimination with a "
+            "random forest (wrapper).",
+            f"They agree on {fs['overlap']['20']['n_overlap']} of the top 20 features "
+            f"(Jaccard {fs['overlap']['20']['jaccard']:.2f}) — the disagreements are all in the tail.",
+            "Re-ran the same nested, host-grouped CV on each subset: same seed, same folds, same "
+            "hyper-parameter grid.",
+        ], M, Inches(4.55), Inches(7.4), Inches(2.1), size=12.5, gap=6)
+        rows = [("All 48", fs["cv_fixed_subset"]["full"]["f1"],
+                 fs["cv_fixed_subset"]["full"]["roc_auc"]),
+                ("MI top-20", fs["cv_fixed_subset"]["mi_top20"]["f1"],
+                 fs["cv_fixed_subset"]["mi_top20"]["roc_auc"]),
+                ("MI top-10", fs["cv_fixed_subset"]["mi_top10"]["f1"],
+                 fs["cv_fixed_subset"]["mi_top10"]["roc_auc"])]
+        d._rect(s, Inches(8.2), Inches(1.55), Inches(4.65), Inches(2.5), LIGHT)
+        d._text(s, Inches(8.45), Inches(1.7), Inches(4.2), Inches(0.3),
+                "Same folds, same seed", size=14.5, bold=True, color=NAVY)
+        d._text(s, Inches(8.45), Inches(2.08), Inches(4.2), Inches(0.3),
+                "Features", size=10.5, bold=True, color=MUTED)
+        d._text(s, Inches(10.5), Inches(2.08), Inches(1.0), Inches(0.3),
+                "F1", size=10.5, bold=True, color=MUTED, align=PP_ALIGN.RIGHT)
+        d._text(s, Inches(11.6), Inches(2.08), Inches(1.0), Inches(0.3),
+                "ROC-AUC", size=10.5, bold=True, color=MUTED, align=PP_ALIGN.RIGHT)
+        for i, (lab, f1, auc) in enumerate(rows):
+            y = Inches(2.42) + i * Inches(0.4)
+            if i % 2 == 1:
+                d._rect(s, Inches(8.4), y - Inches(0.04), Inches(4.25), Inches(0.36), WHITE)
+            d._text(s, Inches(8.45), y, Inches(2.0), Inches(0.3), lab, size=12, color=GREY)
+            d._text(s, Inches(10.5), y, Inches(1.0), Inches(0.3), f"{f1:.3f}", size=12,
+                    color=GREY, align=PP_ALIGN.RIGHT)
+            d._text(s, Inches(11.6), y, Inches(1.0), Inches(0.3), f"{auc:.3f}", size=12,
+                    color=GREY, align=PP_ALIGN.RIGHT)
+        d._text(s, Inches(8.45), Inches(3.72), Inches(4.2), Inches(0.3),
+                "Dropping to 10 features costs 2.6 F1 points — and premium precision falls "
+                "4.3 points, so the errors land on the expensive class.",
+                size=10.5, color=MUTED, italic=True, spacing=1.15)
+        d._rect(s, Inches(8.2), Inches(4.25), Inches(4.65), Inches(2.4), PINK)
+        d._text(s, Inches(8.45), Inches(4.4), Inches(4.2), Inches(0.3),
+                "Why we report both", size=13, bold=True, color=RED)
+        d._bullets(s, [
+            "The published top-k lists are in-sample, so we also re-ran the comparison with the "
+            "ranking recomputed inside each training fold.",
+            "Fold-local top-20: F1 0.729 vs 0.747 fixed — about 1.8 points of selection optimism.",
+            "The ordering of the three feature sets is unchanged, so the conclusion holds either way.",
+        ], Inches(8.45), Inches(4.78), Inches(4.2), Inches(1.8), size=10.5, gap=5)
+        d.footer(s)
+        d.notes(s, "60s. The point is not that fewer features are always better — it is that we "
+                   "measured the cost. Twenty features cost essentially nothing; ten features cost "
+                   "2.6 F1 points and push the errors onto the premium class. Note the honesty guard: "
+                   "we also ran it with the selector inside the fold.")
 
     # -------------------------------------------------------------- 12 rules
     s = d.content_slide("Rule mining confirms it — and finds the dormant pattern",
