@@ -17,7 +17,7 @@ a single shared link for the group does not demonstrate individual contribution.
 |---|---|---|---|---|---|
 | 1 | **Wong Ho Man (Leader)** | **4298590** | **Cursor · `grok-4.7`** | **`docs/trajectories/homan-predict-tool.md`** (30 Nov 2026) · branch `homan-predict-script` | Deliverable prediction tool `src/predict.py`: scores a raw listing for the premium tier using the report's final model; rebuilt feature rows verified identical to the pipeline's on 1,017 real listings (0 mismatches) |
 | 2 | **Tsang Hau Him** | **4456439** | **Cursor · `grok-4.7`** | **`docs/trajectories/hauhim-feature-selection.md`** (30 Nov 2026) · branch `hauhim-feature-selection-2026-11-30` | Formal feature-selection stage for RQ3: mutual-information and random-forest RFE selectors, their overlap, and the same nested host-grouped CV re-run on the top-20 and top-10 subsets (Tables 4.6–4.7, Figure 10) |
-| 3 | **Tam Cheuk Ting** | **4455966** | **Cursor · MiniMax-M3.1-Flash** | **`docs/trajectories/tam-cheuk-ting-independent-verification.md`** (30 Nov 2026) · [`group message (MD)`](trajectories/tam-cheuk-ting-group-message.md) · [`group message (PDF)`](trajectories/tam-cheuk-ting-group-message.pdf) | Independent verification of three headline numbers, recomputed from `data/raw/` without reading `outputs/` — all three match |
+| 3 | **Tam Cheuk Ting** | **4455966** | **Cursor · MiniMax-M3.1-Flash** | **`docs/trajectories/tam-cheuk-ting-independent-verification.md`** (30 Nov 2026) | Independent verification of three headline numbers, recomputed from `data/raw/` without reading `outputs/` — all three match |
 | 4 | **Chan Pak Hung** | **4166955** | **DeepSeek Harness · `deepseek-flash`** | **`docs/trajectories/chan-pak-hung-agent-session.md`** (session `session-5249fac8-7ba9-4f42-90bb-18bab4d0caf1`, 12–27 Nov 2026, 22 instructions, 363 tool calls) | Data pipeline, clustering / classification / rule mining, evaluation design, report and deck production, verification |
 | 5 | **Ng Ming Hei** | **4034009** | **GitHub Copilot** | **[Copilot share link](https://copilot.cloud.microsoft/chat/share/eyJzaGFyZUlkIjoiMTdkOTNmNzMtZGI2ZC00NDExLWJkNGEtZWI4YmM2YmE1YzZlIiwiY29udmVyc2F0aW9uSWQiOiI4YTkxMTRlYi1mYjhjLTQ0NGMtODViYS1hYjQzODVhMDQ4NjcifQ%3D%3D))** · `docs/problem list new user.md` | Reproducibility audit: cloned the repo on a different machine and followed the README from scratch; eleven findings |
 
@@ -188,9 +188,6 @@ would find it. I wanted to recompute three of them from the raw snapshot without
 
 **Trajectory:** [`docs/trajectories/tam-cheuk-ting-independent-verification.md`](trajectories/tam-cheuk-ting-independent-verification.md)
 — the method, the intermediate tables, the alternative definitions I tested, and the verdict.
-
-**Messages sent back to the group:** [`docs/trajectories/tam-cheuk-ting-group-message.md`](trajectories/tam-cheuk-ting-group-message.md)
-· [`PDF`](trajectories/tam-cheuk-ting-group-message.pdf) — the two copy-paste messages (numbers, then method).
 
 **What the agent did**
 
