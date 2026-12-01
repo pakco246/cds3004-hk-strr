@@ -46,15 +46,20 @@ classification with nested host-grouped cross-validation, and association rule m
 │   ├── download_data.py            # fetch the three source files
 │   ├── run_all.py                  # runs the whole pipeline (~4 min)
 │   ├── build_slides.py             # regenerates the presentation from outputs/
-│   └── build_report.py             # regenerates the report PDF from outputs/
+│   ├── build_report.py             # regenerates the report PDF from outputs/
+│   └── predict.py                  # deliverable model: score one raw listing for the premium tier
 ├── tools/
 │   ├── make_notebook.py            # rebuilds and executes the notebook
 │   └── mock_render.py              # layout preview for the .pptx
 ├── figures/                        # all figures (PNG, 200 dpi)
 ├── outputs/                        # tables (CSV) and metrics (JSON) for every number quoted
 ├── report/CDS3004_GroupProject_Report.pdf
-├── slides/CDS3004_GroupProject_Presentation.pptx
-└── docs/agent_trajectories.md      # per-member agent-use record (course requirement)
+├── slides/
+│   ├── CDS3004_TeamDeck_CORRECTED.pptx   # the 27-slide team deck as presented
+│   └── CDS3004_GroupProject_Presentation_vB.pptx   # 20-slide simplified version
+└── docs/
+    ├── agent_trajectories.md       # per-member agent-use record (course requirement)
+    └── trajectories/               # the individual session records linked from it
 ```
 
 ---
@@ -75,6 +80,9 @@ python src/run_all.py
 python src/build_report.py
 python src/build_slides.py
 python tools/make_notebook.py
+
+# 5. (optional) use the delivered model on three real listings
+python src/predict.py
 ```
 
 Expected runtime: about 4 minutes on a laptop (the nested cross-validation dominates).
